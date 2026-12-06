@@ -2,49 +2,60 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#050507">
+  <meta name="theme-color" content="#101015">
   <title>StreamNest Pro | Browser-native cinematic player</title>
   <link rel="stylesheet" href="/style.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" />
   <link rel="icon" type="image/png" href="/favicon.png" />
 </head>
 <body>
 
   <!-- ── Landing Page ── -->
-  <div id="landing-screen" class="active">
-    <canvas id="ambient-canvas"></canvas>
-    <div class="landing-content">
-      <div class="brand-container">
-        <img src="/logo.png" alt="StreamNest Logo" class="brand-logo" />
-        <h1 class="logo">StreamNest</h1>
+  <main id="landing-screen" class="active">
+    <header class="masthead">
+      <div class="home-width masthead-inner">
+        <div class="wordmark"><span class="brand-mark" aria-hidden="true"></span>StreamNest</div>
+        <button class="quiet-button" id="btn-guide"><span class="material-symbols-rounded" aria-hidden="true">keyboard</span>Shortcuts</button>
       </div>
-      <p class="tagline">A cinema that lives in your browser</p>
-
-      <div id="drop-zone-wrapper" style="perspective: 1000px;" class="group">
-        <!-- Conic Glow Layer 1 -->
-        <div class="drop-zone-glow-1"></div>
-        <!-- Conic Glow Layer 2 -->
-        <div class="drop-zone-glow-2"></div>
-        <!-- Conic Glow Layer 3 -->
-        <div class="drop-zone-glow-3"></div>
-
-        <div id="drop-zone">
-          <span class="material-symbols-rounded drop-icon">cloud_upload</span>
-          <h3>Drag &amp; Drop media here</h3>
-          <p>Supports MP4, WebM, MKV + SRT/VTT</p>
-          <label class="btn-primary">
-            Browse Files
+    </header>
+    <div class="home-width home-body">
+      <section class="cinema-card" aria-labelledby="cinema-title">
+        <div class="cinema-copy">
+          <p class="section-label"><span class="status-dot"></span>Local media player</p>
+          <h1 id="cinema-title">Your private<br><em>screening room.</em></h1>
+          <p class="intro-copy">Play films from your device, queue up a series, and bring your own subtitles.</p>
+          <label class="btn-primary file-button">
+            <span class="material-symbols-rounded" aria-hidden="true">folder_open</span>Open video files
             <input type="file" id="landing-file-input" accept="video/*,audio/*,.mkv,.srt,.vtt" multiple />
           </label>
         </div>
-      </div>
+        <div class="reel-art" aria-hidden="true"><img src="/cinema-reel.webp" alt="" width="920" height="640" /></div>
+      </section>
+      <section id="drop-zone" aria-labelledby="drop-title">
+        <div class="drop-emblem"><span class="material-symbols-rounded" aria-hidden="true">video_library</span></div>
+        <div><h2 id="drop-title">Drop your media here</h2>
+          <p>Add a film or several episodes. Include matching subtitle files to load them together.</p></div>
+        <div class="file-formats" aria-label="Example file formats"><span>MP4</span><span>WebM</span><span>MKV</span><span>SRT / VTT</span></div>
+      </section>
+      <footer class="home-footer"><span class="material-symbols-rounded" aria-hidden="true">lock</span>Playback stays on your device.</footer>
     </div>
-  </div>
+  </main>
+
+  <dialog id="shortcut-dialog" class="studio-dialog" aria-labelledby="shortcut-heading">
+    <header class="settings-header"><h2 id="shortcut-heading">Player shortcuts</h2>
+      <form method="dialog"><button class="icon-btn" aria-label="Close shortcuts" autofocus><span class="material-symbols-rounded">close</span></button></form>
+    </header>
+    <dl class="shortcut-list">
+      <div><dt>Play or pause</dt><dd><kbd>Space</kbd> / <kbd>K</kbd></dd></div>
+      <div><dt>Seek 10 seconds</dt><dd><kbd>←</kbd> <kbd>→</kbd></dd></div>
+      <div><dt>Mute or unmute</dt><dd><kbd>M</kbd></dd></div>
+      <div><dt>Toggle fullscreen</dt><dd><kbd>F</kbd></dd></div>
+      <div><dt>Toggle theater mode</dt><dd><kbd>T</kbd></dd></div>
+    </dl>
+  </dialog>
 
   <!-- ── React Root ── -->
   <div id="global-ui-root"></div>
@@ -61,13 +72,13 @@
 
         <!-- Top Bar -->
         <div class="top-bar">
-          <button class="icon-btn" id="btn-back" title="Back to Home"><span class="material-symbols-rounded">arrow_back</span></button>
+          <button class="icon-btn" id="btn-back" aria-label="Back to Home" title="Back to Home"><span class="material-symbols-rounded">arrow_back</span></button>
           <h2 id="video-title">No Video Loaded</h2>
         </div>
 
         <!-- Center Play Overlay -->
         <div class="center-controls" id="center-play-overlay">
-          <button class="huge-icon-btn" id="btn-center-play"><span class="material-symbols-rounded">play_arrow</span></button>
+          <button class="huge-icon-btn" id="btn-center-play" aria-label="Play"><span class="material-symbols-rounded">play_arrow</span></button>
         </div>
 
         <!-- ═══════════════════════════════════════════════════════════
@@ -79,15 +90,15 @@
 
             <!-- LEFT: Transport Controls -->
             <div class="dock-left">
-              <button class="icon-btn" id="btn-prev-ep" title="Previous Episode" style="display:none;"><span class="material-symbols-rounded">skip_previous</span></button>
-              <button class="icon-btn" id="btn-rewind" title="Rewind 10s"><span class="material-symbols-rounded">replay_10</span></button>
-              <button class="icon-btn dock-play" id="btn-play"><span class="material-symbols-rounded">play_arrow</span></button>
-              <button class="icon-btn" id="btn-forward" title="Forward 10s"><span class="material-symbols-rounded">forward_10</span></button>
-              <button class="icon-btn" id="btn-next-ep" title="Next Episode" style="display:none;"><span class="material-symbols-rounded">skip_next</span></button>
+              <button class="icon-btn" id="btn-prev-ep" aria-label="Previous Episode" title="Previous Episode" style="display:none;"><span class="material-symbols-rounded">skip_previous</span></button>
+              <button class="icon-btn" id="btn-rewind" aria-label="Rewind 10s" title="Rewind 10s"><span class="material-symbols-rounded">replay_10</span></button>
+              <button class="icon-btn dock-play" id="btn-play" aria-label="Play"><span class="material-symbols-rounded">play_arrow</span></button>
+              <button class="icon-btn" id="btn-forward" aria-label="Forward 10s" title="Forward 10s"><span class="material-symbols-rounded">forward_10</span></button>
+              <button class="icon-btn" id="btn-next-ep" aria-label="Next Episode" title="Next Episode" style="display:none;"><span class="material-symbols-rounded">skip_next</span></button>
               <div class="volume-group">
-                <button class="icon-btn" id="btn-mute"><span class="material-symbols-rounded">volume_up</span></button>
+                <button class="icon-btn" id="btn-mute" aria-label="Mute"><span class="material-symbols-rounded">volume_up</span></button>
                 <div class="volume-slider-container">
-                  <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="1" />
+                  <input type="range" id="volume-slider" aria-label="Volume" min="0" max="1" step="0.05" value="1" />
                 </div>
               </div>
             </div>
@@ -95,7 +106,7 @@
             <!-- CENTER: Scrubber + Timestamps -->
             <div class="dock-center">
               <span class="dock-time" id="time-current">0:00</span>
-              <div class="progress-container" id="progress-container">
+              <div class="progress-container" id="progress-container" role="slider" tabindex="0" aria-label="Playback position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
                 <div class="progress-bg"></div>
                 <div class="progress-buffer" id="progress-buffer"></div>
                 <div class="progress-fill" id="progress-fill"></div>
@@ -117,19 +128,19 @@
 
             <!-- RIGHT: Secondary Controls -->
             <div class="dock-right">
-              <button class="icon-btn text-btn" id="btn-speed">1x</button>
-              <button class="icon-btn" id="btn-subtitle" title="Toggle Subtitles"><span class="material-symbols-rounded" id="sub-icon">subtitles_off</span></button>
-              <button class="icon-btn" id="btn-audio-tracks" title="Audio Tracks"><span class="material-symbols-rounded">audiotrack</span></button>
+              <button class="icon-btn text-btn" id="btn-speed" aria-label="Change playback speed">1x</button>
+              <button class="icon-btn" id="btn-subtitle" aria-label="Toggle Subtitles" title="Toggle Subtitles"><span class="material-symbols-rounded" id="sub-icon">subtitles_off</span></button>
+              <button class="icon-btn" id="btn-audio-tracks" aria-label="Audio Tracks" title="Audio Tracks"><span class="material-symbols-rounded">audiotrack</span></button>
               <input type="file" id="add-audio-track-drawer-input" accept="audio/*,.ac3,.m4a" style="display:none;" />
               <label class="icon-btn" title="Add Subtitle File">
                 <span class="material-symbols-rounded">note_add</span>
-                <input type="file" id="add-sub-input" accept=".srt,.vtt" style="display:none;" />
+                <input type="file" id="add-sub-input" aria-label="Add subtitle file" accept=".srt,.vtt" />
               </label>
-              <button class="icon-btn" id="btn-playlist" title="Episodes List" style="display:none;"><span class="material-symbols-rounded">format_list_bulleted</span></button>
-              <button class="icon-btn" id="btn-screenshot" title="Screenshot"><span class="material-symbols-rounded">photo_camera</span></button>
-              <button class="icon-btn" id="btn-pip" title="Picture in Picture"><span class="material-symbols-rounded">picture_in_picture_alt</span></button>
-              <button class="icon-btn" id="btn-fullscreen" title="Fullscreen"><span class="material-symbols-rounded">fullscreen</span></button>
-              <button class="icon-btn" id="btn-settings" title="Settings"><span class="material-symbols-rounded">settings</span></button>
+              <button class="icon-btn" id="btn-playlist" aria-label="Episodes List" title="Episodes List" style="display:none;"><span class="material-symbols-rounded">format_list_bulleted</span></button>
+              <button class="icon-btn" id="btn-screenshot" aria-label="Screenshot" title="Screenshot"><span class="material-symbols-rounded">photo_camera</span></button>
+              <button class="icon-btn" id="btn-pip" aria-label="Open mini-player" title="Open mini-player"><span class="material-symbols-rounded">picture_in_picture_alt</span></button>
+              <button class="icon-btn" id="btn-fullscreen" aria-label="Fullscreen" title="Fullscreen"><span class="material-symbols-rounded">fullscreen</span></button>
+              <button class="icon-btn" id="btn-settings" aria-label="Settings" title="Settings"><span class="material-symbols-rounded">settings</span></button>
             </div>
 
           </div><!-- /dock -->
@@ -143,11 +154,11 @@
   <!-- ═══════════════════════════════════════════════════════════════════
        SETTINGS MODAL — Tabs: Playback · Audio · Subtitles · Appearance · Advanced
   ═══════════════════════════════════════════════════════════════════ -->
-  <div id="settings-modal" class="hidden">
+  <dialog id="settings-modal" class="studio-dialog" aria-labelledby="settings-heading">
     <div class="settings-content">
       <div class="settings-header">
-        <h3>Settings</h3>
-        <button class="icon-btn" id="btn-close-settings"><span class="material-symbols-rounded">close</span></button>
+        <h2 id="settings-heading">Player settings</h2>
+        <button class="icon-btn" id="btn-close-settings" aria-label="Close settings"><span class="material-symbols-rounded">close</span></button>
       </div>
 
       <div class="settings-tabs">
@@ -176,43 +187,43 @@
           <div class="fx-row" style="margin-bottom: 10px;">
             <label style="font-size: 13px; color: var(--text-dim);">Recap Window (s)</label>
             <div style="display: flex; gap: 5px; align-items: center;">
-              <input type="number" id="timing-recap-start" min="0" placeholder="Start" style="width: 55px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: #fff; padding: 4px; border-radius: 4px; font-size:12px;" />
+              <input type="number" id="timing-recap-start" aria-label="Recap start in seconds" min="0" placeholder="Start" style="width: 55px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: #fff; padding: 4px; border-radius: 4px; font-size:12px;" />
               <span style="color:var(--text-dim); font-size:12px;">to</span>
-              <input type="number" id="timing-recap-end" min="0" placeholder="End" style="width: 55px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: #fff; padding: 4px; border-radius: 4px; font-size:12px;" />
+              <input type="number" id="timing-recap-end" aria-label="Recap end in seconds" min="0" placeholder="End" style="width: 55px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: #fff; padding: 4px; border-radius: 4px; font-size:12px;" />
             </div>
           </div>
 
           <div class="fx-row" style="margin-bottom: 15px;">
             <label style="font-size: 13px; color: var(--text-dim);">Intro Window (s)</label>
             <div style="display: flex; gap: 5px; align-items: center;">
-              <input type="number" id="timing-intro-start" min="0" placeholder="Start" style="width: 55px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: #fff; padding: 4px; border-radius: 4px; font-size:12px;" />
+              <input type="number" id="timing-intro-start" aria-label="Intro start in seconds" min="0" placeholder="Start" style="width: 55px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: #fff; padding: 4px; border-radius: 4px; font-size:12px;" />
               <span style="color:var(--text-dim); font-size:12px;">to</span>
-              <input type="number" id="timing-intro-end" min="0" placeholder="End" style="width: 55px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: #fff; padding: 4px; border-radius: 4px; font-size:12px;" />
+              <input type="number" id="timing-intro-end" aria-label="Intro end in seconds" min="0" placeholder="End" style="width: 55px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: #fff; padding: 4px; border-radius: 4px; font-size:12px;" />
             </div>
           </div>
 
-          <button id="btn-save-timings" class="btn-primary" style="padding: 8px 12px; font-size: 11px; width: 100%; border-radius: 6px; box-shadow: none;">Save Timestamps</button>
+          <button id="btn-save-timings" class="btn-primary">Save Timestamps</button>
         </div>
       </div>
 
       <!-- 2 ── AUDIO (EQ + External Tracks) ───────────────────────── -->
       <div class="tab-content" id="tab-audio">
         <div class="eq-container">
-          <div class="eq-slider-col"><input type="range" class="eq-band" data-index="0" min="-12" max="12" value="0" orient="vertical" /><label>32</label></div>
-          <div class="eq-slider-col"><input type="range" class="eq-band" data-index="1" min="-12" max="12" value="0" orient="vertical" /><label>64</label></div>
-          <div class="eq-slider-col"><input type="range" class="eq-band" data-index="2" min="-12" max="12" value="0" orient="vertical" /><label>125</label></div>
-          <div class="eq-slider-col"><input type="range" class="eq-band" data-index="3" min="-12" max="12" value="0" orient="vertical" /><label>250</label></div>
-          <div class="eq-slider-col"><input type="range" class="eq-band" data-index="4" min="-12" max="12" value="0" orient="vertical" /><label>500</label></div>
-          <div class="eq-slider-col"><input type="range" class="eq-band" data-index="5" min="-12" max="12" value="0" orient="vertical" /><label>1k</label></div>
-          <div class="eq-slider-col"><input type="range" class="eq-band" data-index="6" min="-12" max="12" value="0" orient="vertical" /><label>2k</label></div>
-          <div class="eq-slider-col"><input type="range" class="eq-band" data-index="7" min="-12" max="12" value="0" orient="vertical" /><label>4k</label></div>
-          <div class="eq-slider-col"><input type="range" class="eq-band" data-index="8" min="-12" max="12" value="0" orient="vertical" /><label>8k</label></div>
-          <div class="eq-slider-col"><input type="range" class="eq-band" data-index="9" min="-12" max="12" value="0" orient="vertical" /><label>16k</label></div>
+          <div class="eq-slider-col"><input type="range" class="eq-band" aria-label="Equalizer 32 Hz" data-index="0" min="-12" max="12" value="0" orient="vertical" /><label>32</label></div>
+          <div class="eq-slider-col"><input type="range" class="eq-band" aria-label="Equalizer 64 Hz" data-index="1" min="-12" max="12" value="0" orient="vertical" /><label>64</label></div>
+          <div class="eq-slider-col"><input type="range" class="eq-band" aria-label="Equalizer 125 Hz" data-index="2" min="-12" max="12" value="0" orient="vertical" /><label>125</label></div>
+          <div class="eq-slider-col"><input type="range" class="eq-band" aria-label="Equalizer 250 Hz" data-index="3" min="-12" max="12" value="0" orient="vertical" /><label>250</label></div>
+          <div class="eq-slider-col"><input type="range" class="eq-band" aria-label="Equalizer 500 Hz" data-index="4" min="-12" max="12" value="0" orient="vertical" /><label>500</label></div>
+          <div class="eq-slider-col"><input type="range" class="eq-band" aria-label="Equalizer 1k Hz" data-index="5" min="-12" max="12" value="0" orient="vertical" /><label>1k</label></div>
+          <div class="eq-slider-col"><input type="range" class="eq-band" aria-label="Equalizer 2k Hz" data-index="6" min="-12" max="12" value="0" orient="vertical" /><label>2k</label></div>
+          <div class="eq-slider-col"><input type="range" class="eq-band" aria-label="Equalizer 4k Hz" data-index="7" min="-12" max="12" value="0" orient="vertical" /><label>4k</label></div>
+          <div class="eq-slider-col"><input type="range" class="eq-band" aria-label="Equalizer 8k Hz" data-index="8" min="-12" max="12" value="0" orient="vertical" /><label>8k</label></div>
+          <div class="eq-slider-col"><input type="range" class="eq-band" aria-label="Equalizer 16k Hz" data-index="9" min="-12" max="12" value="0" orient="vertical" /><label>16k</label></div>
         </div>
         <div class="audio-fx">
-          <div class="fx-row"><label>Bass Boost</label><input type="range" id="fx-bass" min="-10" max="20" value="0"></div>
-          <div class="fx-row"><label>Treble</label><input type="range" id="fx-treble" min="-10" max="20" value="0"></div>
-          <div class="fx-row"><label>Clarity</label><input type="range" id="fx-clarity" min="0" max="20" value="0"></div>
+          <div class="fx-row"><label for="fx-bass">Bass Boost</label><input type="range" id="fx-bass" min="-10" max="20" value="0"></div>
+          <div class="fx-row"><label for="fx-treble">Treble</label><input type="range" id="fx-treble" min="-10" max="20" value="0"></div>
+          <div class="fx-row"><label for="fx-clarity">Clarity</label><input type="range" id="fx-clarity" min="0" max="20" value="0"></div>
         </div>
         <div style="border-top: 1px solid var(--glass-border); padding-top: 12px;">
           <h4 style="font-size: 0.9rem; font-weight: 600; margin-bottom: 10px; color: var(--primary);">External Audio Tracks</h4>
@@ -220,7 +231,7 @@
             <label>Load External Audio</label>
             <label class="btn-primary" style="padding:6px 12px; font-size:12px;">
               Browse
-              <input type="file" id="add-audio-track-input" accept="audio/*" multiple style="display:none;" />
+              <input type="file" id="add-audio-track-input" accept="audio/*" multiple />
             </label>
           </div>
           <p style="font-size:12px; color:var(--text-dim); margin-bottom:10px;">MKV multi-audio may not be natively supported. Upload external audio to sync with video.</p>
@@ -230,16 +241,17 @@
 
       <!-- 3 ── SUBTITLES ──────────────────────────────────────────── -->
       <div class="tab-content" id="tab-subtitle">
-        <div class="fx-row"><label>Font Size</label><input type="range" id="sub-size" min="16" max="48" value="24"></div>
-        <div class="fx-row"><label>Text Color</label><input type="color" id="sub-color" value="#ffffff"></div>
-        <div class="fx-row"><label>Background Opacity</label><input type="range" id="sub-bg-opacity" min="0" max="1" step="0.1" value="0.65"></div>
-        <div class="fx-row"><label>Bottom Offset</label><input type="range" id="sub-pos" min="20" max="300" value="100"></div>
+        <div class="fx-row"><label for="sub-size">Font Size</label><input type="range" id="sub-size" min="16" max="48" value="24"></div>
+        <div class="fx-row"><label for="sub-color">Text Color</label><input type="color" id="sub-color" value="#ffffff"></div>
+        <div class="fx-row"><label for="sub-bg-opacity">Background Opacity</label><input type="range" id="sub-bg-opacity" min="0" max="1" step="0.1" value="0.65"></div>
+        <div class="fx-row"><label for="sub-pos">Bottom Offset</label><input type="range" id="sub-pos" min="20" max="300" value="100"></div>
       </div>
 
       <!-- 4 ── APPEARANCE ─────────────────────────────────────────── -->
       <div class="tab-content" id="tab-theme">
         <h4 style="font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; color: var(--primary);">Accent Color</h4>
         <div class="theme-presets">
+          <button class="theme-btn" data-theme="studio" style="--tbg:#b9a6ff;">Studio Violet</button>
           <button class="theme-btn" data-theme="cyberpunk" style="--tbg:#00f0ff;">Cyberpunk</button>
           <button class="theme-btn" data-theme="neon" style="--tbg:#ff0055;">Neon Red</button>
           <button class="theme-btn" data-theme="matrix" style="--tbg:#00ff41;">Matrix Green</button>
@@ -271,7 +283,7 @@
       </div>
 
     </div><!-- /settings-content -->
-  </div><!-- /settings-modal -->
+  </dialog><!-- /settings-modal -->
 
   <script type="module" src="/src/main.js"></script>
 </body>

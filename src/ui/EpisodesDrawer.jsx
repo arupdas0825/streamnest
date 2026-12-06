@@ -76,38 +76,6 @@ const EpisodesDrawer = () => {
         .sn-wave-2 { animation: sn-soundwave-2 0.65s ease-in-out infinite; }
         .sn-wave-3 { animation: sn-soundwave-3 0.85s ease-in-out infinite; }
         
-        .sn-custom-scrollbar::-webkit-scrollbar {
-          width: 6px;
-        }
-        .sn-custom-scrollbar::-webkit-scrollbar-track {
-          background: transparent;
-        }
-        .sn-custom-scrollbar::-webkit-scrollbar-thumb {
-          background: rgba(255, 255, 255, 0.08);
-          border-radius: 99px;
-          transition: background 0.3s;
-        }
-        .sn-custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: rgba(0, 240, 255, 0.3);
-        }
-        .sn-custom-scrollbar {
-          scrollbar-width: thin;
-          scrollbar-color: rgba(255, 255, 255, 0.08) transparent;
-        }
-        
-        @keyframes sn-card-glow {
-          0%, 100% {
-            box-shadow: 0 0 15px rgba(0, 240, 255, 0.04), inset 0 0 10px rgba(0, 240, 255, 0.02);
-            border-color: rgba(0, 240, 255, 0.18);
-          }
-          50% {
-            box-shadow: 0 0 25px rgba(0, 240, 255, 0.12), inset 0 0 15px rgba(0, 240, 255, 0.05);
-            border-color: rgba(0, 240, 255, 0.35);
-          }
-        }
-        .sn-episode-card-active {
-          animation: sn-card-glow 4s ease-in-out infinite;
-        }
       `}} />
 
       {/* Dimmed backdrop background (closes drawer on click-outside) */}
@@ -124,10 +92,13 @@ const EpisodesDrawer = () => {
         onMouseDown={(e) => e.stopPropagation()}
         onTouchStart={(e) => e.stopPropagation()}
         onTouchMove={(e) => e.stopPropagation()}
-        className={`fixed z-[990] bg-[#09090d]/92 md:bg-[#07070a]/92 backdrop-blur-3xl text-white flex flex-col transition-all duration-500 cubic-bezier(0.16, 1, 0.3, 1) border-zinc-800/40
-          /* Mobile: bottom sheet */
+        inert={isEpisodesDrawerOpen ? undefined : ''}
+        aria-label="Episodes"
+        role="region"
+        className={`sn-drawer fixed z-[990] backdrop-blur-3xl text-white flex flex-col transition-all duration-500 cubic-bezier(0.16, 1, 0.3, 1) border-zinc-800/40
+
           inset-x-0 bottom-0 h-[80vh] rounded-t-[2.5rem] border-t border-white/[0.08] shadow-[0_-15px_40px_rgba(0,0,0,0.85)]
-          /* Desktop: right sidebar */
+
           md:inset-y-0 md:right-0 md:left-auto md:w-[28rem] md:h-full md:rounded-none md:border-t-0 md:border-l md:border-white/[0.06] md:shadow-[-15px_0_40px_rgba(0,0,0,0.85)]
           ${isEpisodesDrawerOpen ? 'translate-y-0 md:translate-x-0' : 'translate-y-full md:translate-x-full'}
         `}
@@ -156,7 +127,7 @@ const EpisodesDrawer = () => {
           
           <button 
             onClick={closeEpisodesDrawer}
-            className="w-10 h-10 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white transition-all cursor-pointer border border-white/5 active:scale-95 duration-200"
+            aria-label="Close episodes" className="icon-btn"
             title="Close Drawer"
           >
             <span className="material-symbols-rounded text-lg">close</span>
@@ -193,7 +164,7 @@ const EpisodesDrawer = () => {
             const isFinished = ep.progress >= 0.95;
             
             return (
-              <div 
+              <button type="button" aria-pressed={isActive}
                 key={`${ep.id}-${ep.index}`}
                 onClick={() => {
                   playEpisode(ep.index);
@@ -202,7 +173,7 @@ const EpisodesDrawer = () => {
                     closeEpisodesDrawer();
                   }
                 }}
-                className={`group relative p-3 rounded-2xl cursor-pointer transition-all duration-300 border flex flex-col gap-2.5 will-change-transform active:scale-[0.98] ${
+                className={`sn-drawer-card group relative p-3 rounded-2xl cursor-pointer transition-all duration-300 border flex flex-col gap-2.5 will-change-transform active:scale-[0.98] ${
                   isActive 
                     ? 'bg-primary/[0.04] border-primary/20 sn-episode-card-active' 
                     : 'bg-white/[0.01] border-white/[0.04] hover:bg-white/[0.04] hover:border-white/10 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(0,0,0,0.5)]'
@@ -210,7 +181,7 @@ const EpisodesDrawer = () => {
               >
                 {/* Active Indicator Left Accent Line */}
                 {isActive && (
-                  <div className="absolute left-0 top-3 bottom-3 w-1 bg-primary rounded-r-full shadow-[0_0_10px_#00f0ff] animate-pulse" />
+                  <div className="absolute left-0 top-3 bottom-3 w-1 bg-primary rounded-r-full" />
                 )}
                 
                 <div className="flex gap-3.5">
@@ -223,9 +194,9 @@ const EpisodesDrawer = () => {
                     <div className="absolute inset-0 flex items-center justify-center">
                       {isActive ? (
                         <div className="flex items-end gap-[3px] h-4">
-                          <div className="w-[3px] bg-primary rounded-t-full sn-wave-1 shadow-[0_0_8px_#00f0ff]" />
-                          <div className="w-[3px] bg-primary rounded-t-full sn-wave-2 shadow-[0_0_8px_#00f0ff]" />
-                          <div className="w-[3px] bg-primary rounded-t-full sn-wave-3 shadow-[0_0_8px_#00f0ff]" />
+                          <div className="w-[3px] bg-primary rounded-t-full sn-wave-1" />
+                          <div className="w-[3px] bg-primary rounded-t-full sn-wave-2" />
+                          <div className="w-[3px] bg-primary rounded-t-full sn-wave-3" />
                         </div>
                       ) : (
                         <div className="h-8 w-8 rounded-full bg-black/60 backdrop-blur-[3px] border border-white/10 flex items-center justify-center scale-95 opacity-0 group-hover:opacity-100 group-hover:scale-100 transition-all duration-300 shadow-lg">
@@ -239,7 +210,7 @@ const EpisodesDrawer = () => {
                       <div className="absolute bottom-0 inset-x-0 h-1 bg-white/15">
                         <div 
                           className={`h-full transition-all duration-500 ${
-                            isActive ? 'bg-primary shadow-[0_0_6px_#00f0ff]' : 'bg-zinc-400'
+                            isActive ? 'bg-primary' : 'bg-zinc-400'
                           }`}
                           style={{ width: `${Math.round(ep.progress * 100)}%` }}
                         />
@@ -283,7 +254,7 @@ const EpisodesDrawer = () => {
                     </div>
                   </div>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>

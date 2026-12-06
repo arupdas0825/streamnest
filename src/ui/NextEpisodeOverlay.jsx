@@ -134,7 +134,7 @@ const NextEpisodeOverlay = ({ videoCore }) => {
   const strokeDashoffset = circumference - (progressPercent / 100) * circumference;
 
   return (
-    <div className="fixed bottom-24 right-6 md:right-8 z-[980] max-w-sm md:max-w-md w-full bg-zinc-950/80 backdrop-blur-2xl border border-white/10 p-5 rounded-2xl text-white shadow-[0_10px_50px_rgba(0,0,0,0.8),_0_0_30px_rgba(0,240,255,0.06)] flex flex-col gap-4 animate-in fade-in slide-in-from-bottom duration-300">
+    <div className="next-position fixed bottom-24 right-6 md:right-8 z-[980] max-w-sm md:max-w-md w-full bg-[#211e29]/95 backdrop-blur-2xl border border-white/10 p-5 rounded-2xl text-white shadow-[0_10px_50px_rgba(0,0,0,0.8),_0_0_30px_rgba(0,240,255,0.06)] flex flex-col gap-4 animate-in fade-in slide-in-from-bottom duration-300">
       
       {/* Top Banner section */}
       <div className="flex items-start justify-between gap-4">

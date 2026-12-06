@@ -2,7 +2,6 @@ import { VideoCore } from './modules/VideoCore.js';
 import { SubtitleEngine } from './modules/SubtitleEngine.js';
 import { AudioCore } from './modules/AudioCore.js';
 import { ThemeManager } from './modules/ThemeManager.js';
-import { ParticleEngine } from './modules/ParticleEngine.js';
 import { UIController } from './modules/UIController.jsx';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -12,11 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const audioCore = new AudioCore(videoElement);
   const themeManager = new ThemeManager();
   
-  const particleCanvas = document.getElementById('ambient-canvas');
-  const particleEngine = new ParticleEngine(particleCanvas);
-  particleEngine.start();
-  
-  const uiController = new UIController(videoCore, subtitleEngine, audioCore, themeManager, particleEngine);
+  new UIController(videoCore, subtitleEngine, audioCore, themeManager);
 
   console.log("StreamNest Pro Edition Ready.");
 });

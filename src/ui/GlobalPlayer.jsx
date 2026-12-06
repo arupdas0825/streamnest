@@ -6,10 +6,9 @@ import EpisodesDrawer from './EpisodesDrawer.jsx';
 import AudioTracksDrawer from './AudioTracksDrawer.jsx';
 import NextEpisodeOverlay from './NextEpisodeOverlay.jsx';
 import SkipOverlay from './SkipOverlay.jsx';
-import DottedSurface from './DottedSurface.jsx';
 
 const GlobalPlayerContent = ({ videoCore, uiController }) => {
-  const { viewMode, videoTitle, isTheaterMode, expand, close, setViewMode, toggleTheater, openFull, minimize } = usePlayerContext();
+  const { viewMode, videoTitle, isTheaterMode, expand, close, toggleTheater, openFull, minimize } = usePlayerContext();
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
@@ -19,7 +18,6 @@ const GlobalPlayerContent = ({ videoCore, uiController }) => {
     const handleOpen = (e) => openFull(e.detail.title);
     const handleTheater = () => toggleTheater();
     const handleClose = () => {
-      videoCore.unload();
       close();
     };
 
@@ -37,7 +35,7 @@ const GlobalPlayerContent = ({ videoCore, uiController }) => {
   }, [minimize, openFull, toggleTheater, close, videoCore]);
 
   useEffect(() => {
-    const videoContainer = document.getElementById('video-container');
+    const videoContainer = uiController.playerContainer;
     const playerScreen = document.getElementById('player-screen');
     const landingScreen = document.getElementById('landing-screen');
     const miniTarget = document.getElementById('mini-player-video-target');
@@ -46,7 +44,7 @@ const GlobalPlayerContent = ({ videoCore, uiController }) => {
 
     if (viewMode === 'full') {
       // Return to full screen
-      playerScreen.appendChild(videoContainer);
+      if (playerScreen !== videoContainer.parentElement) playerScreen.appendChild(videoContainer);
       playerScreen.classList.add('active');
       landingScreen.classList.remove('active');
       videoContainer.classList.remove('is-mini');
@@ -69,16 +67,14 @@ const GlobalPlayerContent = ({ videoCore, uiController }) => {
       playerScreen.classList.remove('active');
       landingScreen.classList.add('active');
       videoContainer.classList.remove('is-mini');
-      playerScreen.appendChild(videoContainer);
+      if (playerScreen !== videoContainer.parentElement) playerScreen.appendChild(videoContainer);
     }
-  }, [viewMode, uiController]);
+  }, [viewMode, isTheaterMode, uiController]);
 
   if (!isMounted) return null;
 
   return (
     <>
-      {/* DottedSurface — landing/mini only. Unmounted during active playback to free GPU */}
-      {viewMode !== 'full' && <DottedSurface />}
       {viewMode === 'full' && (
         <>
           <AmbientTheater videoElement={videoCore.video} isActive={true} />

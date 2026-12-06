@@ -123,10 +123,10 @@ const SkipOverlay = ({ videoCore }) => {
   // Render Skip Recap Pill
   if (showSkipRecap) {
     return (
-      <div className="fixed bottom-28 right-8 md:right-10 z-[980] animate-in fade-in slide-in-from-right duration-300">
+      <div className="skip-position fixed bottom-28 right-8 md:right-10 z-[980] animate-in fade-in slide-in-from-right duration-300">
         <button
           onClick={handleSkipRecap}
-          className="text-xs font-extrabold px-5 py-3 bg-zinc-950/80 hover:bg-zinc-950 border border-white/20 hover:border-white/30 text-white rounded-lg shadow-[0_10px_35px_rgba(0,0,0,0.8),_0_0_15px_rgba(0,240,255,0.05)] hover:shadow-[0_10px_35px_rgba(0,0,0,0.8),_0_0_20px_rgba(0,240,255,0.12)] flex items-center gap-2 transition-all duration-300 cursor-pointer transform hover:-translate-y-[1px] active:translate-y-0"
+          className="skip-button"
         >
           <span className="material-symbols-rounded text-sm">skip_next</span>
           Skip Recap
@@ -138,10 +138,10 @@ const SkipOverlay = ({ videoCore }) => {
   // Render Skip Intro Pill
   if (showSkipIntro) {
     return (
-      <div className="fixed bottom-28 right-8 md:right-10 z-[980] animate-in fade-in slide-in-from-right duration-300">
+      <div className="skip-position fixed bottom-28 right-8 md:right-10 z-[980] animate-in fade-in slide-in-from-right duration-300">
         <button
           onClick={handleSkipIntro}
-          className="text-xs font-extrabold px-5 py-3 bg-zinc-950/80 hover:bg-zinc-950 border border-white/20 hover:border-white/30 text-white rounded-lg shadow-[0_10px_35px_rgba(0,0,0,0.8),_0_0_15px_rgba(0,240,255,0.05)] hover:shadow-[0_10px_35px_rgba(0,0,0,0.8),_0_0_20px_rgba(0,240,255,0.12)] flex items-center gap-2 transition-all duration-300 cursor-pointer transform hover:-translate-y-[1px] active:translate-y-0"
+          className="skip-button"
         >
           <span className="material-symbols-rounded text-sm">skip_next</span>
           Skip Intro

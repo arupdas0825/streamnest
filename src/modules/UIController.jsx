@@ -8,12 +8,11 @@ import { ThumbnailGenerator } from '../utils/ThumbnailGenerator.js';
 import { SkipTimingManager } from '../utils/SkipTimingManager.js';
 
 export class UIController {
-  constructor(videoCore, subtitleEngine, audioCore, themeManager, particleEngine) {
+  constructor(videoCore, subtitleEngine, audioCore, themeManager) {
     this.vc = videoCore;
     this.subEngine = subtitleEngine;
     this.audioCore = audioCore;
     this.themeManager = themeManager;
-    this.pe = particleEngine;
     this.playbackTracker = new PlaybackTracker(this.vc);
     this.resumePosition = 0;
     this.thumbnailGenerator = null;
@@ -45,7 +44,6 @@ export class UIController {
 
   bindElements() {
     this.landing = document.getElementById('landing-screen');
-    this.dropZoneWrapper = document.getElementById('drop-zone-wrapper');
     this.dropZone = document.getElementById('drop-zone');
     this.landingFileInput = document.getElementById('landing-file-input');
     this.playerContainer = document.getElementById('video-container');
@@ -120,6 +118,8 @@ export class UIController {
 
   bindVideoEvents() {
     this.vc.on('play', () => {
+      this.btnPlay.setAttribute('aria-label', 'Pause');
+      this.btnCenterPlay.setAttribute('aria-label', 'Pause');
       this.btnPlay.innerHTML = '<span class="material-symbols-rounded">pause</span>';
       this.btnCenterPlay.innerHTML = '<span class="material-symbols-rounded">pause</span>';
       this.playerContainer.classList.remove('paused');
@@ -129,6 +129,8 @@ export class UIController {
       }
     });
     this.vc.on('pause', () => {
+      this.btnPlay.setAttribute('aria-label', 'Play');
+      this.btnCenterPlay.setAttribute('aria-label', 'Play');
       this.btnPlay.innerHTML = '<span class="material-symbols-rounded">play_arrow</span>';
       this.btnCenterPlay.innerHTML = '<span class="material-symbols-rounded">play_arrow</span>';
       this.playerContainer.classList.add('paused');
@@ -139,6 +141,8 @@ export class UIController {
     });
     this.vc.on('timeupdate', (time) => {
       this.timeCurrent.textContent = this.formatTime(time);
+      this.progressContainer.setAttribute('aria-valuenow', Math.floor(time));
+      this.progressContainer.setAttribute('aria-valuetext', this.timeCurrent.textContent);
       if (this.vc.state.duration) {
         const percent = (time / this.vc.state.duration) * 100;
         this.progressFill.style.width = `${percent}%`;
@@ -147,6 +151,7 @@ export class UIController {
     });
     this.vc.on('durationchange', (dur) => {
       this.timeDuration.textContent = this.formatTime(dur);
+      this.progressContainer.setAttribute('aria-valuemax', Number.isFinite(dur) ? Math.floor(dur) : 0);
     });
     this.vc.on('progress', (bufferedTime) => {
       if (this.vc.state.duration) {
@@ -222,7 +227,7 @@ export class UIController {
     this.playerContainer.addEventListener('click', (e) => {
       // Ignore if touch device
       if (('ontouchstart' in window) || navigator.maxTouchPoints > 0) return;
-      const isControl = e.target.closest('.controls-row') || 
+      const isControl = e.target.closest('.dock') || 
                         e.target.closest('.top-bar') || 
                         e.target.closest('button') || 
                         e.target.closest('input') || 
@@ -243,7 +248,7 @@ export class UIController {
     let activeSwipe = null;
 
     this.playerContainer.addEventListener('touchstart', (e) => {
-      if (e.target.closest('.controls-row') || e.target.closest('.top-bar') || e.target.closest('.settings-modal') || e.target.closest('.progress-container')) return;
+      if (e.target.closest('.dock') || e.target.closest('.top-bar') || e.target.closest('.settings-modal') || e.target.closest('.progress-container')) return;
       
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
@@ -254,7 +259,7 @@ export class UIController {
     }, {passive: true});
 
     this.playerContainer.addEventListener('touchmove', (e) => {
-      if (e.target.closest('.controls-row') || e.target.closest('.top-bar') || e.target.closest('.settings-modal') || e.target.closest('.progress-container')) return;
+      if (e.target.closest('.dock') || e.target.closest('.top-bar') || e.target.closest('.settings-modal') || e.target.closest('.progress-container')) return;
       
       const touchX = e.touches[0].clientX;
       const touchY = e.touches[0].clientY;
@@ -292,7 +297,7 @@ export class UIController {
     }, {passive: false});
 
     this.playerContainer.addEventListener('touchend', (e) => {
-      if (e.target.closest('.controls-row') || e.target.closest('.top-bar') || e.target.closest('.settings-modal') || e.target.closest('.progress-container')) return;
+      if (e.target.closest('.dock') || e.target.closest('.top-bar') || e.target.closest('.settings-modal') || e.target.closest('.progress-container')) return;
       
       const currentTime = new Date().getTime();
       const tapLength = currentTime - lastTapTime;
@@ -459,11 +464,13 @@ export class UIController {
     this.btnPip.addEventListener('click', () => {
       window.dispatchEvent(new CustomEvent('sn-minimize-player'));
     });
-    this.btnFullscreen.addEventListener('click', () => this.vc.toggleFullscreen(this.playerContainer));
+    this.btnFullscreen.addEventListener('click', () => this.vc.toggleFullscreen(document.documentElement));
     this.btnScreenshot.addEventListener('click', () => this.vc.captureScreenshot());
     
-    this.btnSettings.addEventListener('click', () => this.settingsModal.classList.toggle('hidden'));
-    this.btnCloseSettings.addEventListener('click', () => this.settingsModal.classList.add('hidden'));
+    const shortcuts = document.getElementById('shortcut-dialog');
+    document.getElementById('btn-guide').addEventListener('click', () => shortcuts.showModal());
+    this.btnSettings.addEventListener('click', () => this.settingsModal.showModal());
+    this.btnCloseSettings.addEventListener('click', () => this.settingsModal.close());
 
     this.btnBack.addEventListener('click', () => {
       window.dispatchEvent(new CustomEvent('sn-close-player'));
@@ -566,7 +573,7 @@ export class UIController {
     window.addEventListener('sn-change-audio-track', (e) => {
       if (e.detail && e.detail.id !== undefined) {
         const id = e.detail.id;
-        if (id.startsWith('embedded-')) {
+        if (id.startsWith('embedded-') || id.startsWith('native-')) {
           const index = parseInt(id.split('-')[1]);
           this.currentEmbeddedTrackIndex = index;
           this.vc.setExternalAudio('native'); // Turn off external audio
@@ -588,25 +595,6 @@ export class UIController {
     this.landingFileInput.addEventListener('click', () => { this.landingFileInput.value = ''; });
     this.landingFileInput.addEventListener('change', (e) => this.handleFiles(e.target.files));
     
-    // Spotlight and 3D Tilt mouse movements
-    this.dropZone.addEventListener('mousemove', (e) => {
-      const rect = this.dropZone.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      this.dropZone.style.setProperty('--mouse-x', `${x}px`);
-      this.dropZone.style.setProperty('--mouse-y', `${y}px`);
-      
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-      const rotateX = (centerY - y) / 18;
-      const rotateY = (x - centerX) / 25;
-      this.dropZone.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px) scale(1.01)`;
-    });
-
-    this.dropZone.addEventListener('mouseleave', () => {
-      this.dropZone.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
-    });
-
     this.dropZone.addEventListener('dragover', (e) => { e.preventDefault(); this.dropZone.classList.add('dragover'); });
     this.dropZone.addEventListener('dragleave', () => this.dropZone.classList.remove('dragover'));
     this.dropZone.addEventListener('drop', (e) => {
@@ -636,20 +624,14 @@ export class UIController {
     }
     
     document.addEventListener('keydown', (e) => {
-      // ── Always block Space from clicking focused buttons ──
-      // ROOT CAUSE FIX: without this, a focused btn-back fires sn-close-player
-      if (e.key === ' ' &&
-          e.target.tagName !== 'INPUT' &&
-          e.target.tagName !== 'TEXTAREA') {
-        e.preventDefault();
-      }
-
-      if (this.landing.classList.contains('active')) return;
-      if (e.target.tagName === 'INPUT') return;
+      if (this.landing.classList.contains('active') || this.settingsModal.open) return;
+      if (e.target.closest('input, textarea, select') || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === ' ' && e.target.closest('button, [role="button"]')) return;
 
       switch (e.key.toLowerCase()) {
         case ' ':
         case 'k':
+          e.preventDefault();
           this.vc.togglePlay();
           break;
 
@@ -691,7 +673,7 @@ export class UIController {
           }
           break;
 
-        case 'f': this.vc.toggleFullscreen(this.playerContainer); break;
+        case 'f': this.vc.toggleFullscreen(document.documentElement); break;
         case 'm': this.btnMute.click(); break;
         case 't': window.dispatchEvent(new CustomEvent('sn-toggle-theater')); break;
       }
@@ -779,46 +761,28 @@ export class UIController {
   }
 
   populateAudioTracks() {
-    const tracks = this.vc.getAudioTracks();
-    const externalTracks = this.vc.externalAudios || [];
-    
-    this.audioTracksList.innerHTML = '';
-    
-    let nativeHtml = '';
-    
-    if(tracks.length > 0) {
-      for(let i = 0; i < tracks.length; i++) {
-        nativeHtml += `<div class="track-item ${tracks[i].enabled && !this.vc.activeExternalAudio ? 'active' : ''}" data-type="native" data-index="${i}">Native: ${tracks[i].label || ('Track ' + (i+1))}</div>`;
-      }
-    } else {
-      nativeHtml += `<div class="track-item ${!this.vc.activeExternalAudio ? 'active' : ''}" data-type="native" data-index="0">Default Video Audio</div>`;
+    const tracks = Array.from(this.vc.getAudioTracks());
+    const options = tracks.length ? tracks.map((track, index) => ({
+      id: `native-${index}`, name: track.label || `Track ${index + 1}`,
+      active: track.enabled && !this.vc.activeExternalAudio
+    })) : [{ id: 'native', name: 'Default video audio', active: !this.vc.activeExternalAudio }];
+
+    for (const track of this.vc.externalAudios) {
+      options.push({ id: track.id, name: track.name, active: track.element === this.vc.activeExternalAudio });
     }
-
-    let extHtml = '';
-    externalTracks.forEach(t => {
-      const isActive = this.vc.activeExternalAudio === t.element;
-      extHtml += `<div class="track-item ${isActive ? 'active' : ''}" data-type="ext" data-id="${t.id}">Ext: ${t.name}</div>`;
-    });
-
-    this.audioTracksList.innerHTML = nativeHtml + extHtml;
-
-    // Add click listeners
-    const items = this.audioTracksList.querySelectorAll('.track-item');
-    items.forEach(div => {
-      div.addEventListener('click', () => {
-        items.forEach(el => el.classList.remove('active'));
-        div.classList.add('active');
-        
-        if (div.dataset.type === 'native') {
-          this.vc.setExternalAudio('native');
-          if (tracks.length > 0) {
-            this.vc.setAudioTrack(parseInt(div.dataset.index));
-          }
-        } else {
-          this.vc.setExternalAudio(div.dataset.id);
-        }
+    const buttons = options.map((option, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = option.active ? 'track-item active' : 'track-item';
+      button.textContent = option.name;
+      button.setAttribute('aria-pressed', String(option.active));
+      button.addEventListener('click', () => {
+        window.dispatchEvent(new CustomEvent('sn-change-audio-track', { detail: { id: option.id } }));
+        this.audioTracksList.children[index]?.focus();
       });
+      return button;
     });
+    this.audioTracksList.replaceChildren(...buttons);
   }
 
   handleFiles(files) {
@@ -845,7 +809,6 @@ export class UIController {
       this.playlistManager.playEpisode(0);
 
       this.landing.classList.remove('active');
-      this.pe.stop();
       this.landingFileInput.value = '';
       
       this.vc.video.tabIndex = -1;
@@ -915,16 +878,17 @@ export class UIController {
     if (this.btnPlaylist) this.btnPlaylist.style.display = 'none';
 
     this.landing.classList.add('active');
-    this.settingsModal.classList.add('hidden');
-    this.dropZone.style.transform = `rotateX(0deg) rotateY(0deg) scale(1)`;
-    this.pe.start();
+    this.settingsModal.close();
+    this.landingFileInput.focus();
   }
 
   updateVolumeUI() {
     if (this.vc.state.isMuted || this.vc.state.volume === 0) {
+      this.btnMute.setAttribute('aria-label', 'Unmute');
       this.btnMute.innerHTML = '<span class="material-symbols-rounded">volume_off</span>';
       this.volumeSlider.value = 0;
     } else {
+      this.btnMute.setAttribute('aria-label', 'Mute');
       this.btnMute.innerHTML = '<span class="material-symbols-rounded">volume_up</span>';
       this.volumeSlider.value = this.vc.state.volume;
     }
@@ -1022,7 +986,7 @@ export class UIController {
     const resetIdle = () => {
       this.showControls();
       clearTimeout(idleTimer);
-      if (this.vc.state.isPlaying && this.settingsModal.classList.contains('hidden')) {
+      if (this.vc.state.isPlaying && !this.settingsModal.open) {
         idleTimer = setTimeout(() => this.hideControls(), 3000);
       }
     };

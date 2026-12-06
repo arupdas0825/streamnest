@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 const MiniPlayer = ({ videoCore, title, onExpand, onClose }) => {
   const [isMuted, setIsMuted] = useState(videoCore.state.isMuted);
   const [isPlaying, setIsPlaying] = useState(videoCore.state.isPlaying);
-  const [position, setPosition] = useState({ x: window.innerWidth - 320 - 24, y: window.innerHeight - 180 - 24 });
+  const [position, setPosition] = useState({ x: Math.max(0, window.innerWidth - 320 - 16), y: window.innerHeight - 180 - 24 });
   const [isDragging, setIsDragging] = useState(false);
   const dragRef = useRef(null);
   const offsetRef = useRef({ x: 0, y: 0 });
@@ -11,10 +11,11 @@ const MiniPlayer = ({ videoCore, title, onExpand, onClose }) => {
   useEffect(() => {
     const handlePlay = () => setIsPlaying(true);
     const handlePause = () => setIsPlaying(false);
-    videoCore.on('play', handlePlay);
-    videoCore.on('pause', handlePause);
+    videoCore.video.addEventListener('play', handlePlay);
+    videoCore.video.addEventListener('pause', handlePause);
     return () => {
-      // Cleanup
+      videoCore.video.removeEventListener('play', handlePlay);
+      videoCore.video.removeEventListener('pause', handlePause);
     };
   }, [videoCore]);
 
@@ -66,15 +67,15 @@ const MiniPlayer = ({ videoCore, title, onExpand, onClose }) => {
       ref={dragRef}
       onMouseDown={handleMouseDown}
       style={{ left: position.x, top: position.y }}
-      className={`fixed w-80 h-44 z-[999] group bg-zinc-900 rounded-xl overflow-hidden shadow-2xl border border-white/10 transition-shadow hover:shadow-primary/20 ${isDragging ? 'cursor-grabbing scale-105 shadow-3xl' : 'cursor-grab'} animate-in zoom-in-95 duration-300`}
+      className={`fixed w-80 h-44 z-[999] group max-w-full bg-zinc-900 rounded-xl overflow-hidden shadow-2xl border border-white/10 transition-shadow hover:shadow-primary/20 ${isDragging ? 'cursor-grabbing scale-105 shadow-3xl' : 'cursor-grab'} animate-in zoom-in-95 duration-300`}
     >
       {/* Video Overlay controls */}
-      <div className="absolute inset-0 z-10 opacity-0 group-hover:opacity-100 transition-opacity bg-black/40 flex flex-col justify-between p-3">
+      <div className="mini-controls absolute inset-0 z-10 opacity-0 group-hover:opacity-100 transition-opacity bg-black/40 flex flex-col justify-between p-3">
         <div className="flex justify-between items-start">
           <p className="text-[10px] text-white/70 font-medium truncate pr-8">{title}</p>
           <button 
-            onClick={(e) => { e.stopPropagation(); onClose(); }}
-            className="w-6 h-6 flex items-center justify-center rounded-full bg-black/50 hover:bg-red-500 text-white transition-colors"
+            aria-label="Close mini-player" onClick={(e) => { e.stopPropagation(); onClose(); }}
+            className="w-8 h-8 flex items-center justify-center rounded-full bg-black/50 hover:bg-red-500 text-white transition-colors"
           >
             <span className="material-symbols-rounded text-sm">close</span>
           </button>
@@ -82,8 +83,8 @@ const MiniPlayer = ({ videoCore, title, onExpand, onClose }) => {
 
         <div className="flex items-center justify-center gap-4">
           <button 
-            onClick={(e) => { e.stopPropagation(); videoCore.togglePlay(); }}
-            className="w-10 h-10 flex items-center justify-center rounded-full bg-white/20 backdrop-blur-md text-white hover:bg-white hover:text-black transition-all"
+            aria-label={isPlaying ? 'Pause' : 'Play'} onClick={(e) => { e.stopPropagation(); videoCore.togglePlay(); }}
+            className="w-10 h-10 flex items-center justify-center rounded-full bg-primary backdrop-blur-md text-black hover:bg-white hover:text-black transition-all"
           >
             <span className="material-symbols-rounded text-2xl">{isPlaying ? 'pause' : 'play_arrow'}</span>
           </button>
@@ -91,7 +92,7 @@ const MiniPlayer = ({ videoCore, title, onExpand, onClose }) => {
 
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-2">
-            <button onClick={toggleMute} className="text-white/80 hover:text-white">
+            <button aria-label={isMuted ? 'Unmute' : 'Mute'} onClick={toggleMute} className="text-white/80 hover:text-white">
               <span className="material-symbols-rounded text-lg">{isMuted ? 'volume_off' : 'volume_up'}</span>
             </button>
           </div>
