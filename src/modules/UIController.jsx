@@ -593,20 +593,20 @@ export class UIController {
     });
 
     this.landingFileInput.addEventListener('click', () => { this.landingFileInput.value = ''; });
-    this.landingFileInput.addEventListener('change', (e) => this.handleFiles(e.target.files));
+    this.landingFileInput.addEventListener('change', (e) => this.choosePresentation(e.target.files));
     
     this.dropZone.addEventListener('dragover', (e) => { e.preventDefault(); this.dropZone.classList.add('dragover'); });
     this.dropZone.addEventListener('dragleave', () => this.dropZone.classList.remove('dragover'));
     this.dropZone.addEventListener('drop', (e) => {
       e.preventDefault();
       this.dropZone.classList.remove('dragover');
-      this.handleFiles(e.dataTransfer.files);
+      this.choosePresentation(e.dataTransfer.files);
     });
 
     this.controlsOverlay.addEventListener('dragover', (e) => e.preventDefault());
     this.controlsOverlay.addEventListener('drop', (e) => {
       e.preventDefault();
-      this.handleFiles(e.dataTransfer.files);
+      this.choosePresentation(e.dataTransfer.files);
     });
 
     // Add external audio track
@@ -624,7 +624,7 @@ export class UIController {
     }
     
     document.addEventListener('keydown', (e) => {
-      if (this.landing.classList.contains('active') || this.settingsModal.open) return;
+      if (this.landing.classList.contains('active') || document.querySelector('dialog[open]')) return;
       if (e.target.closest('input, textarea, select') || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === ' ' && e.target.closest('button, [role="button"]')) return;
 
@@ -783,6 +783,16 @@ export class UIController {
       return button;
     });
     this.audioTracksList.replaceChildren(...buttons);
+  }
+
+  choosePresentation(files) {
+    const batch = Array.from(files);
+    this.landingFileInput.value = '';
+    if (batch.some(file => this.playlistManager.isVideo(file))) {
+      window.dispatchEvent(new CustomEvent('sn-choose-cinema', {detail: batch}));
+    } else {
+      this.handleFiles(batch);
+    }
   }
 
   handleFiles(files) {

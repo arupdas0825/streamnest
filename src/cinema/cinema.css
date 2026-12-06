@@ -1,0 +1,137 @@
+/* A single projection surface surrounds the existing media element in both player modes. */
+.playback-room, .playback-room > .projection-frame { width: 100%; height: 100%; }
+#cinema-quick-open { margin-left: auto; max-width: 48%; flex-shrink: 0; font-size: 12px; background: #17151ee8; }
+.room-scene {
+  position: relative; isolation: isolate; overflow: hidden; container-type: size;
+  display: grid; place-items: center;
+  background-color: #090a0e;
+  background-image:
+    radial-gradient(ellipse at 50% 52%, hsl(var(--room-hue) 34% 39% / var(--room-light)), transparent 72%),
+    linear-gradient(166deg, transparent 64%, #151519 64.3%, transparent 65%),
+    linear-gradient(194deg, transparent 64%, #151519 64.3%, transparent 65%),
+    linear-gradient(90deg,#111116,#09090c 20%,#09090c 80%,#111116);
+}
+.room-scene::before {
+  content: ''; position: absolute; inset: 17% 0 24%; opacity: var(--wall-light); pointer-events: none;
+  background:
+    linear-gradient(77deg, transparent 7%, hsl(var(--room-hue) 46% 63%) 7.3%, transparent 7.8%) left/13% 100% no-repeat,
+    linear-gradient(-77deg, transparent 7%, hsl(var(--room-hue) 46% 63%) 7.3%, transparent 7.8%) right/13% 100% no-repeat,
+    linear-gradient(83deg, transparent 56%, hsl(var(--room-hue) 40% 46%) 57%, transparent 58%) left/12% 84% no-repeat,
+    linear-gradient(-83deg, transparent 56%, hsl(var(--room-hue) 40% 46%) 57%, transparent 58%) right/12% 84% no-repeat;
+}
+.room-scene::after {
+  content: ''; position: absolute; inset: auto -12% 0; height: var(--seat-height); pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 105%, #111017 0 58%, hsl(var(--room-hue) 20% 20%) 61%, #0c0b10 65%, transparent 66%) 28% 100%/var(--seat-size) 87% repeat-x,
+    radial-gradient(ellipse at 50% 90%, #18151d 0 58%, hsl(var(--room-hue) 16% 22%) 61%, transparent 65%) 50% 4%/calc(var(--seat-size) * .75) 75% repeat-x;
+}
+.room-scene > .projection-frame {
+  position: relative; width: min(var(--screen-span),var(--screen-bound)); height: auto;
+  aspect-ratio: var(--screen-ratio); background: black; overflow: hidden;
+  border-radius: 50% / var(--screen-curve); outline: 1px solid #ffffff20;
+  box-shadow: 0 0 2.6cqh hsl(var(--room-hue) 50% 74% / var(--room-light));
+  transform: perspective(110cqw) translate(var(--screen-x),var(--screen-y)) rotateY(var(--screen-yaw)) rotateX(var(--screen-pitch));
+  transition: width var(--room-time), transform var(--room-time), border-radius var(--room-time);
+}
+.room-scene #main-video { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: var(--picture-fit); }
+.preview-room { width: 100%; aspect-ratio: 16/10; border-block: 1px solid #ffffff14; }
+.projection-chart {
+  position: absolute; inset: 0; display: grid; place-items: center; color: #1a1a24; font-size: 2.2cqw; font-weight: 700; letter-spacing: .15em;
+  background:
+    radial-gradient(circle at center, transparent 25%, #27283944 25.4% 25.8%, transparent 26.2%),
+    repeating-linear-gradient(90deg,#fff2 0 1px,transparent 1px 10%),repeating-linear-gradient(0deg,#fff3 0 1px,transparent 1px 16.67%),
+    linear-gradient(110deg,#73a5aa,#b1c9ce 44%,#b5a9ca 78%,#9480a4);
+}
+.projection-chart span { background: #d3d1dcce; padding: .3em .7em; }
+.cinema-dialog {
+  --cn-line: #ffffff20; --cn-muted:#b6b5c2; --cn-aqua:#a5ddd5;
+  position: fixed; inset: 0; margin: auto; max-width: calc(100% - 24px); max-height: calc(100dvh - 24px);
+  color: #f5f2fc; background: #17171e; border: 1px solid #ffffff29; border-radius: 20px;
+  box-shadow: 0 26px 90px #0009; overflow: auto;
+}
+.cinema-dialog::backdrop { background: #08080cda; }
+.mode-choice { width: 470px; }
+.choice-body { padding: clamp(24px, 4vw, 38px); }
+.cn-kicker, .seat-section, .screen-arc span { text-transform: uppercase; font-size: 10px; letter-spacing: .15em; font-weight: 650; }
+.cn-kicker { color: var(--cn-aqua); margin-bottom: 6px; }
+.cinema-dialog h2 { font-size: clamp(23px,2.7vw,33px); line-height: 1.14; font-weight: 620; letter-spacing: -.045em; }
+.chosen-film { color: var(--cn-muted); margin: 12px 0 22px; overflow-wrap: anywhere; font-size: 14px; }
+.mode-card { width: 100%; display: flex; align-items: center; gap: 14px; padding: 17px; background: #202027; border: 1px solid var(--cn-line); border-radius: 12px; text-align: left; margin: 7px 0; }
+.mode-card.featured { background: #292536; border-color: #817195; }
+.mode-card:hover { border-color: var(--primary); }
+.mode-card > .material-symbols-rounded { color: var(--primary); }
+.mode-card b { margin-left: auto; }
+.mode-card strong, .mode-card small { display: block; }
+.mode-card small { color: var(--cn-muted); font-size: 13px; margin-top: 3px; }
+.cn-link { background: transparent; color: var(--primary); padding: 9px 0; font-size: 13px; }
+.cinema-dialog button:disabled { opacity: .45; cursor: default; }
+.studio-wide { width: min(1180px,94vw); overflow: hidden; }
+.cinema-studio { max-height: calc(100dvh - 26px); display: flex; flex-direction: column; }
+.cn-header, .cn-footer { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 18px clamp(16px,3vw,32px); }
+.cn-header { border-bottom: 1px solid var(--cn-line); }
+.cn-scroll { overflow-y: auto; overscroll-behavior: contain; padding: 18px clamp(16px,3vw,32px) 24px; min-height: 0; }
+.cn-preset { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 18px; }
+.cn-preset label { font-weight: 600; font-size: 14px; }
+.cn-preset p, .cn-panel-head > span { color: var(--cn-muted); font-size: 12px; }
+.cinema-dialog select { border: 1px solid #ffffff30; padding: 8px 10px; color: #efedf7; background: #26252f; border-radius: 8px; max-width: 100%; font-size: 14px; }
+.studio-grid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(245px,1fr); align-items: start; gap: 16px; }
+.cn-panel { background: #1d1d25; border: 1px solid var(--cn-line); border-radius: 14px; min-width: 0; }
+.cn-panel-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--cn-line); }
+.cn-panel h3, .screen-settings summary { font-weight: 600; font-size: 16px; letter-spacing: -.025em; }
+.map-scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.seat-map { --chair: 26px; width: max-content; min-width: 100%; padding: 10px 14px 18px; }
+.screen-arc { width: 72%; height: 34px; margin: 5px auto 11px; position: relative; text-align: center; color: var(--cn-aqua); }
+.screen-arc::before { content:''; position: absolute; inset: 0; border-top: 3px solid #a7dcd4; border-radius: 50%; background: radial-gradient(ellipse at 50% -120%,#88e6d74d, transparent 77%); }
+.screen-arc span { position: relative; top: 6px; font-size: 9px; }
+.seat-section { text-align: center; color: #aaa8ba; margin: 8px 0 4px; font-size: 9px; }
+.seat-row { display: flex; justify-content: center; align-items: center; gap: 3px; }
+.row-letter { color: #a6a6b2; text-align: center; font: 11px ui-monospace,monospace; width: 16px; }
+.seat { position: relative; display: grid; place-items: center; width: var(--chair); height: calc(var(--chair) - 1px); padding: 0; z-index: 0; font: 10px ui-monospace,monospace; color: #e3e0ec; }
+.seat::before { content:''; position:absolute; inset: 2px 1px; border: 1px solid #686475; border-bottom: 3px solid #777182; background:#32303d; border-radius: 5px 5px 3px 3px; z-index:-1; }
+.seat.after-aisle { margin-left: 10px; }
+.seat:enabled:hover::before { border-color: var(--cn-aqua); background: #394446; }
+.seat[aria-pressed=true] { color:#16121c; font-weight:bold; }
+.seat[aria-pressed=true]::before, .seat[aria-pressed=true]:hover::before { border-color:#d2bfff; background:#bda5ed; }
+.seat:disabled::before, .seat-legend .unavailable { background:repeating-linear-gradient(135deg,#302e36 0 3px,#686375 3px 4px); }
+.seat-legend { display:flex; gap:8px 16px; justify-content:center; flex-wrap:wrap; padding:12px; border-top:1px solid var(--cn-line); }
+.seat-legend span { display:flex; gap:6px; align-items:center; font-size:11px; color:var(--cn-muted); }
+.seat-legend i { display:block; width:12px; height:11px; border:1px solid #777182; border-radius:3px; background:#32303d; }
+.seat-legend .picked { background:#bda5ed; border-color:#d2bfff; }
+.cn-sidebar { display:grid; gap:12px; min-width:0; }
+.preview-panel { overflow:hidden; }
+.seat-summary { display:grid; gap:3px; padding:14px 16px 0; }
+.seat-summary strong { font-size:16px; }
+.seat-summary span { font-size:12px; color:var(--cn-muted); }
+.preview-panel .cn-link { margin:0 16px 5px; }
+.screen-settings summary { cursor:pointer; padding:14px 16px; }
+.tuning { display:grid; gap:14px; padding:4px 16px 18px; }
+.tuning label { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13px; }
+.tuning input { accent-color:var(--primary); }
+.tuning .cn-range { display:grid; gap:4px; }
+.cn-range span { display:flex; justify-content:space-between; }
+.cn-range output { color:var(--cn-aqua); font-variant-numeric:tabular-nums; }
+.cn-footer { border-top:1px solid var(--cn-line); background:#222129; }
+.cn-footer div { display:grid; min-width:0; }
+.cn-footer small { color:var(--cn-muted); font-size:11px; }
+.cn-footer strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; }
+.cn-footer button { flex-shrink:0; }
+@media (max-width:760px) {
+  .studio-wide { max-width:100%; width:100%; max-height:100dvh; border-radius:12px; }
+  .cinema-studio { max-height:calc(100dvh - 2px); }
+  .cn-header,.cn-footer { padding:12px 14px; }
+  .cn-scroll { padding:12px; }
+  .studio-grid { display:flex; flex-direction:column; align-items:stretch; gap:12px; }
+  .cn-sidebar { display:contents; }
+  .preview-panel { order:-1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; }
+  .preview-panel .cn-panel-head { grid-column:1/-1; }
+  .preview-room { grid-row:2/4; }
+  .preview-panel .cn-link { justify-self:start; }
+  .seat-map { --chair:35px; }
+  .seat-summary { padding:8px 10px 0; }
+  .cn-preset p { flex-basis:100%; }
+}
+@media (pointer:coarse) { .seat-map { --chair:42px; } }
+@media (prefers-reduced-motion:reduce) { .room-scene > .projection-frame { transition:none; } }
+@keyframes cinema-entrance { from { opacity: .2; } to { opacity: 1; } }
+.playback-room.room-scene { animation: cinema-entrance var(--room-time) ease-out; }
+@media (prefers-reduced-motion:reduce) { .playback-room.room-scene { animation:none; } }

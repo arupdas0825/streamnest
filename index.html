@@ -63,7 +63,7 @@
   <!-- ── Video Player Screen ── -->
   <div id="player-screen">
     <div class="video-container" id="video-container">
-      <video id="main-video" crossorigin="anonymous"></video>
+      <div class="playback-room"><div class="projection-frame"><video id="main-video" playsinline crossorigin="anonymous"></video></div></div>
 
       <div id="subtitle-container"></div>
       <div id="gesture-feedback" class="gesture-feedback hidden"></div>
@@ -74,6 +74,7 @@
         <div class="top-bar">
           <button class="icon-btn" id="btn-back" aria-label="Back to Home" title="Back to Home"><span class="material-symbols-rounded">arrow_back</span></button>
           <h2 id="video-title">No Video Loaded</h2>
+          <button class="quiet-button" id="cinema-quick-open" data-open-cinema>Cinema Environment</button>
         </div>
 
         <!-- Center Play Overlay -->
@@ -171,6 +172,7 @@
 
       <!-- 1 ── PLAYBACK ──────────────────────────────────────────── -->
       <div class="tab-content active" id="tab-playback">
+        <button class="quiet-button" data-open-cinema>Cinema Environment</button>
         <div class="fx-row">
           <label for="setting-autoplay">Autoplay Next Episode</label>
           <input type="checkbox" id="setting-autoplay" checked />

@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { PlayerProvider, usePlayerContext } from '../context/PlayerContext.jsx';
+import CinemaExperience, {environmentLabel} from '../cinema/CinemaExperience.jsx';
+import {sceneStyle} from '../cinema/auditoriums.js';
+import '../cinema/cinema.css';
 import MiniPlayer from './MiniPlayer.jsx';
 import AmbientTheater from './AmbientTheater.jsx';
 import EpisodesDrawer from './EpisodesDrawer.jsx';
@@ -9,6 +12,19 @@ import SkipOverlay from './SkipOverlay.jsx';
 
 const GlobalPlayerContent = ({ videoCore, uiController }) => {
   const { viewMode, videoTitle, isTheaterMode, expand, close, toggleTheater, openFull, minimize } = usePlayerContext();
+  const [cinema, setCinema] = useState(null);
+  useEffect(() => {
+    const room = uiController.playerContainer.querySelector('.playback-room');
+    const enabled = !!cinema && viewMode === 'full';
+    room.classList.toggle('room-scene', enabled);
+    if (enabled) {
+      for (const [key, value] of Object.entries(sceneStyle(cinema))) room.style.setProperty(key, value);
+    } else {
+      room.removeAttribute('style');
+    }
+    uiController.playerContainer.querySelector('#cinema-quick-open').textContent = environmentLabel(cinema);
+  }, [cinema, viewMode, uiController]);
+
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
@@ -75,9 +91,10 @@ const GlobalPlayerContent = ({ videoCore, uiController }) => {
 
   return (
     <>
+      <CinemaExperience ui={uiController} active={cinema} apply={setCinema} />
       {viewMode === 'full' && (
         <>
-          <AmbientTheater videoElement={videoCore.video} isActive={true} />
+          <AmbientTheater videoElement={videoCore.video} isActive={!cinema} />
           <EpisodesDrawer />
           <AudioTracksDrawer />
           <NextEpisodeOverlay videoCore={videoCore} />

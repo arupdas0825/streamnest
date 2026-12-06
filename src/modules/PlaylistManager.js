@@ -11,6 +11,10 @@ export class PlaylistManager {
     this.subFiles = []; // Pool of sub files loaded by the user
   }
 
+  isVideo(file) {
+    return file.type.startsWith('video/') || /\.(mkv|mp4|webm)$/i.test(file.name);
+  }
+
   /**
    * Import selected files
    * @param {FileList|File[]} files
@@ -20,7 +24,7 @@ export class PlaylistManager {
     const fileList = Array.from(files);
     
     // Extract video files
-    const videoFiles = fileList.filter(f => f.type.startsWith('video/') || f.name.endsWith('.mkv') || f.name.endsWith('.mp4') || f.name.endsWith('.webm'));
+    const videoFiles = fileList.filter(file => this.isVideo(file));
     
     // Extract subtitle files
     const subtitles = fileList.filter(f => f.name.endsWith('.srt') || f.name.endsWith('.vtt'));
