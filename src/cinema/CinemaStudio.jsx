@@ -1,42 +1,7 @@
-import React, {memo, useCallback, useMemo, useState} from 'react';
-import {auditoriums, blocked, defaults, limits, rowsFor, sceneStyle, seatInfo} from './auditoriums.js';
+import React, {useCallback, useState} from 'react';
+import {auditoriums, defaults, lighting, limits, sceneStyle, seatInfo} from './auditoriums.js';
 
-const SeatMap = memo(function SeatMap({preset, seat, select}) {
-  const rows = useMemo(() => rowsFor(preset), [preset]);
-  function navigate(event, rowIndex, number) {
-    const rowsByKey = {ArrowDown: 1, ArrowUp: -1};
-    const seatsByKey = {ArrowRight: 1, ArrowLeft: -1};
-    if (!(event.key in rowsByKey || event.key in seatsByKey)) return;
-    event.preventDefault();
-    const nextRow = rows[Math.max(0, Math.min(rows.length - 1, rowIndex + (rowsByKey[event.key] || 0)))];
-    const nextNumber = Math.max(1, Math.min(nextRow.count, number + (seatsByKey[event.key] || 0)));
-    if (!blocked(nextRow, nextNumber)) document.getElementById('chair-' + nextRow.label + nextNumber)?.focus();
-  }
-  return <section className="cn-panel seating-panel" aria-labelledby="map-heading">
-    <div className="cn-panel-head"><h3 id="map-heading">Choose your seat</h3><span>{rows.length} rows</span></div>
-    <div className="map-scroll" role="region" aria-label="Auditorium map, scroll horizontally on smaller screens" tabIndex="0">
-      <div className="seat-map" style={{'--columns': Math.max(...rows.map(row => row.count))}}>
-        <div className="screen-arc"><span>Screen</span></div>
-        {rows.map((row, i) => <React.Fragment key={row.label}>
-          {rows[i - 1]?.section !== row.section && <div className="seat-section">{row.section}</div>}
-          <div className="seat-row">
-            <span className="row-letter">{row.label}</span>
-            {Array.from({length: row.count}, (_, index) => {
-              const n = index + 1, chosen = seat?.row === row.label && seat.number === n;
-              const disabled = blocked(row, n);
-              return <button key={n} type="button" id={'chair-' + row.label + n} className={'seat' + (index === Math.ceil(row.count / 2) ? ' after-aisle' : '')}
-                aria-label={row.section + ', row ' + row.label + ', seat ' + n + (disabled ? ', projection equipment' : '')}
-                disabled={disabled} aria-pressed={chosen} onKeyDown={e => navigate(e, i, n)}
-                onClick={() => select(chosen ? null : {row: row.label, number: n})}><span>{n}</span></button>;
-            })}
-            <span aria-hidden="true" className="row-letter">{row.label}</span>
-          </div>
-        </React.Fragment>)}
-      </div>
-    </div>
-    <div className="seat-legend"><span><i/>Available</span><span><i className="picked"/>Selected</span><span><i className="unavailable"/>Unavailable · equipment</span></div>
-  </section>;
-});
+import SeatPlan from './SeatPlan.jsx';
 
 const shapes = [['16:9',16/9],['1.43:1',1.43],['1.85:1',1.85],['2.39:1',2.39],['16:10',1.6],['4:3',4/3]];
 const fields = [
@@ -76,10 +41,10 @@ export default function CinemaStudio({initial, title, canExit, onConfirm, onExit
   function changeRoom(key) {
     const next = defaults(key);
     if (seatInfo({...next, seat:config.seat})) next.seat = config.seat;
-    setConfig({...next, walls:config.walls, effects:config.effects, motion:config.motion, fit:config.fit});
+    setConfig({...next, lighting:config.lighting, walls:config.walls, effects:config.effects, motion:config.motion, fit:config.fit});
   }
   return <div className="cinema-studio">
-    <header className="cn-header"><div><p className="cn-kicker">Cinema environment</p><h2 id="cinema-dialog-title">Set up your theatre</h2></div>
+    <header className="cn-header"><div><p className="cn-kicker">Cinema environment</p><h2 id="cinema-dialog-title">Your screening room</h2></div>
       <button className="icon-btn" aria-label="Cancel cinema setup" onClick={onCancel}><span className="material-symbols-rounded" aria-hidden="true">close</span></button></header>
     <div className="cn-scroll">
       <div className="cn-preset"><label htmlFor="auditorium">Auditorium</label>
@@ -87,11 +52,11 @@ export default function CinemaStudio({initial, title, canExit, onConfirm, onExit
           {Object.entries(auditoriums).map(([key,room]) => <option key={key} value={key}>{room.name}</option>)}
         </select><p>Simulated screen formats for local playback.</p></div>
       <div className="studio-grid">
-        <SeatMap preset={config.preset} seat={config.seat} select={select}/>
+        <SeatPlan preset={config.preset} seat={config.seat} select={select}/>
         <aside className="cn-sidebar">
           <section className="cn-panel preview-panel"><div className="cn-panel-head"><h3>View from your seat</h3></div>
             <div className="room-scene preview-room" style={sceneStyle(config)} aria-hidden="true">
-              <div className="projection-frame"><div className="projection-chart"><span>STREAMNEST</span></div></div>
+              <div className="projection-frame"><div className="projection-poster"><span>{title}</span></div></div>
             </div>
             <div className="seat-summary" aria-live="polite">
               <strong>{info ? info.section + ' · ' + info.id : 'Choose a seat on the map'}</strong>
@@ -99,6 +64,10 @@ export default function CinemaStudio({initial, title, canExit, onConfirm, onExit
             </div>
             <button className="cn-link" disabled={!info} onClick={() => select(null)}>Reset selection</button>
           </section>
+          <fieldset className="cn-panel house-palette"><legend>House lighting</legend>
+            {Object.entries(lighting).map(([key,look]) => <button key={key} type="button" aria-pressed={config.lighting===key}
+              onClick={() => update({lighting:key, effects:true})}><i style={{background: 'hsl('+(look.hue ?? auditoriums[config.preset].hue)+' 45% 67%)'}}/>{look.name}</button>)}
+          </fieldset>
           <ScreenSettings config={config} update={update}/>
           {canExit && <button className="quiet-button" onClick={onExit}>Exit Cinema Experience</button>}
         </aside>
