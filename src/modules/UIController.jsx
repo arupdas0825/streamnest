@@ -468,6 +468,13 @@ export class UIController {
     this.btnScreenshot.addEventListener('click', () => this.vc.captureScreenshot());
     
     const shortcuts = document.getElementById('shortcut-dialog');
+    document.getElementById('home-browse').addEventListener('click', () => this.landingFileInput.click());
+    for (const button of document.querySelectorAll('[data-home-settings]')) {
+      button.addEventListener('click', () => {
+        document.querySelector('.tab-btn[data-tab="' + button.dataset.homeSettings + '"]').click();
+        this.settingsModal.showModal();
+      });
+    }
     document.getElementById('btn-guide').addEventListener('click', () => shortcuts.showModal());
     this.btnSettings.addEventListener('click', () => this.settingsModal.showModal());
     this.btnCloseSettings.addEventListener('click', () => this.settingsModal.close());
@@ -787,6 +794,9 @@ export class UIController {
 
   choosePresentation(files) {
     const batch = Array.from(files);
+    if (!batch.length) return;
+    document.getElementById('home-file-status').textContent = batch.length === 1
+      ? 'Selected · ' + batch[0].name : batch.length + ' files selected';
     this.landingFileInput.value = '';
     if (batch.some(file => this.playlistManager.isVideo(file))) {
       window.dispatchEvent(new CustomEvent('sn-choose-cinema', {detail: batch}));

@@ -159,12 +159,12 @@
 .spatial-view canvas {display:block;width:100%;height:100%;touch-action:none;pointer-events:auto;}
 .movie-view canvas {pointer-events:none;}
 .movie-view.look-enabled {z-index:51;inset:0;pointer-events:none;}
-.movie-view.look-enabled canvas {pointer-events:auto;clip-path:inset(64px 0 145px);}
+.movie-view.look-enabled canvas {pointer-events:auto;}
 .movie-view canvas {position:absolute;inset:0;}
 .movie-view {z-index:1;}
 .video-container:has(.movie-view) .spatial-tools {position:fixed;top:65px;right:15px;z-index:52;}
 .movie-view:has(canvas) {z-index:51;}
-.movie-view:not(.look-enabled) canvas {z-index:-1;}
+.video-container:has(.movie-view canvas) .playback-room {visibility:hidden;}
 .video-container:has(.movie-view canvas) .controls-overlay {z-index:52;pointer-events:none;}
 .video-container:has(.movie-view canvas) .controls-overlay :is(.dock,.top-bar,.huge-icon-btn){pointer-events:auto;}
 .video-container:has(.movie-view canvas) #subtitle-container {z-index:52;}

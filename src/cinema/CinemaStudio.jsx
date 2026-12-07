@@ -41,7 +41,7 @@ function ScreenSettings({config, update}) {
     </div></details>;
 }
 
-export default function CinemaStudio({initial, title, canExit, onConfirm, onExit, onCancel}) {
+export default function CinemaStudio({previewOnly, initial, title, canExit, onConfirm, onExit, onCancel}) {
   const [config, setConfig] = useState(initial);
   const [comparison,setComparison]=useState(null);
   const [map,setMap]=useState(true);
@@ -91,6 +91,6 @@ export default function CinemaStudio({initial, title, canExit, onConfirm, onExit
     </div>
     <footer className="cn-footer"><div><small>{info ? info.section + ' · Seat ' + info.id : 'Selected film'}</small><strong>{title}</strong></div>
       <button className="btn-primary" disabled={!info} onClick={() => onConfirm(config)}>
-        <span aria-hidden="true" className="material-symbols-rounded">play_arrow</span>Enter Theatre</button></footer>
+        <span aria-hidden="true" className="material-symbols-rounded">play_arrow</span>{previewOnly ? 'Save cinema setup' : 'Enter Theatre'}</button></footer>
   </div>;
 }

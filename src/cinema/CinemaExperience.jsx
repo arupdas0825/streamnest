@@ -9,6 +9,7 @@ export default function CinemaExperience({ui, active, apply}) {
   const [request, setRequest] = useState(null);
   const dialog = useRef(null);
   const playback = useRef(null);
+  const opener = useRef(null);
   const pending = useRef(null);
 
   const begin = useCallback((files = null) => {
@@ -18,12 +19,19 @@ export default function CinemaExperience({ui, active, apply}) {
     if (playback.current) video.pause();
     pending.current = files;
     setRequest({step: files ? 'choice' : 'studio', title: files ?
-      files.find(file => ui.playlistManager.isVideo(file))?.name : ui.videoTitle.textContent});
+      files.find(file => ui.playlistManager.isVideo(file))?.name : (video.currentSrc ? ui.videoTitle.textContent : 'Cinema preview')});
   }, [ui]);
 
   useEffect(() => {
     const onFiles = event => begin(event.detail);
-    const edit = () => { ui.settingsModal.close(); begin(); };
+    const edit = event => {
+      opener.current = event.currentTarget.closest('dialog') ? document.activeElement : event.currentTarget;
+      if (ui.settingsModal.open) {
+        ui.settingsModal.close();
+        opener.current = document.activeElement;
+      }
+      begin();
+    };
     const reset = () => { playback.current = null; pending.current = null; setRequest(null); apply(null); };
     const buttons = document.querySelectorAll('[data-open-cinema]');
     buttons.forEach(button => button.addEventListener('click', edit));
@@ -55,7 +63,7 @@ export default function CinemaExperience({ui, active, apply}) {
     }
     if (files && commit) ui.handleFiles(files, !!config && config.motion && !matchMedia('(prefers-reduced-motion: reduce)').matches);
     else if (resume) ui.vc.play();
-    if (!files) document.getElementById('cinema-quick-open')?.focus();
+    if (!files) opener.current?.focus();
   };
 
   return <dialog ref={dialog} className={'cinema-dialog ' + (request?.step === 'choice' ? 'mode-choice' : 'studio-wide')}
@@ -75,7 +83,7 @@ export default function CinemaExperience({ui, active, apply}) {
       <button className="cn-link" onClick={() => finish(null, false)}>Cancel</button>
     </div>}
     {request?.step === 'studio' && <Suspense fallback={<p id="cinema-dialog-title" className="choice-body">Opening auditorium…</p>}>
-      <CinemaStudio initial={active || loadPreferences()} title={request.title} canExit={!!active && !pending.current}
+      <CinemaStudio previewOnly={!pending.current && !ui.vc.video.currentSrc} initial={active || loadPreferences()} title={request.title} canExit={!!active && !!ui.vc.video.currentSrc && !pending.current}
         onConfirm={finish} onExit={() => finish(null)} onCancel={() => pending.current ?
           setRequest({...request, step: 'choice'}) : finish(null, false)} />
     </Suspense>}

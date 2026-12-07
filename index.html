@@ -15,32 +15,47 @@
 
   <!-- ── Landing Page ── -->
   <main id="landing-screen" class="active">
-    <header class="masthead">
-      <div class="home-width masthead-inner">
-        <div class="wordmark"><span class="brand-mark" aria-hidden="true"></span>StreamNest</div>
-        <button class="quiet-button" id="btn-guide"><span class="material-symbols-rounded" aria-hidden="true">keyboard</span>Shortcuts</button>
-      </div>
-    </header>
-    <div class="home-width home-body">
-      <section class="cinema-card" aria-labelledby="cinema-title">
-        <div class="cinema-copy">
-          <p class="section-label"><span class="status-dot"></span>Local media player</p>
-          <h1 id="cinema-title">Your private<br><em>screening room.</em></h1>
-          <p class="intro-copy">Play films from your device, queue up a series, and bring your own subtitles.</p>
-          <label class="btn-primary file-button">
-            <span class="material-symbols-rounded" aria-hidden="true">folder_open</span>Open video files
-            <input type="file" id="landing-file-input" accept="video/*,audio/*,.mkv,.srt,.vtt" multiple />
-          </label>
+    <header class="sn-mast">
+      <nav class="sn-wrap sn-nav" aria-label="Main navigation">
+        <a class="sn-brand" href="#home-hero"><i aria-hidden="true"></i>StreamNest</a>
+        <div class="sn-links">
+          <a aria-current="page" href="#home-hero">Home</a>
+          <button id="btn-guide" aria-label="Keyboard shortcuts"><span class="material-symbols-rounded" aria-hidden="true">keyboard</span><span>Shortcuts</span></button>
+          <button data-home-settings="playback" aria-label="Settings"><span class="material-symbols-rounded" aria-hidden="true">settings</span><span>Settings</span></button>
         </div>
-        <div class="reel-art" aria-hidden="true"><img src="/cinema-reel.webp" alt="" width="920" height="640" /></div>
+      </nav>
+    </header>
+    <div class="sn-wrap sn-content">
+      <section id="home-hero" aria-labelledby="cinema-title">
+        <div class="sn-copy">
+          <p class="sn-eyebrow"><i aria-hidden="true"></i>Personal cinema experience</p>
+          <h1 id="cinema-title">Your private cinema.<br><em>Your rules.</em></h1>
+          <p class="sn-lede">Experience your favourite movies and series in a personal cinema, right from your browser.</p>
+          <div class="sn-actions">
+            <label class="sn-cta sn-primary"><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span>Open video files
+              <input type="file" id="landing-file-input" accept="video/*,audio/*,.mkv,.srt,.vtt" multiple />
+            </label>
+            <button class="sn-cta sn-secondary" data-open-cinema>Explore cinema <i class="sn-arrow" aria-hidden="true"></i></button>
+          </div>
+          <p class="sn-formats">MP4 · WebM · MKV <span>|</span> SRT &amp; VTT subtitles</p>
+        </div>
+        <div class="sn-art" aria-hidden="true"><div class="sn-orbit"></div><img src="/cinema-reel.webp" width="920" height="640" alt="" fetchpriority="high"></div>
       </section>
-      <section id="drop-zone" aria-labelledby="drop-title">
-        <div class="drop-emblem"><span class="material-symbols-rounded" aria-hidden="true">video_library</span></div>
-        <div><h2 id="drop-title">Drop your media here</h2>
-          <p>Add a film or several episodes. Include matching subtitle files to load them together.</p></div>
-        <div class="file-formats" aria-label="Example file formats"><span>MP4</span><span>WebM</span><span>MKV</span><span>SRT / VTT</span></div>
-      </section>
-      <footer class="home-footer"><span class="material-symbols-rounded" aria-hidden="true">lock</span>Playback stays on your device.</footer>
+      <div class="sn-console">
+        <section id="drop-zone" class="sn-panel" aria-labelledby="drop-title">
+          <div class="sn-upload-icon" aria-hidden="true">⇧</div>
+          <h2 id="drop-title">Drop your media here</h2>
+          <p>Your next cinematic experience starts here.</p>
+          <button class="sn-cta sn-browse" id="home-browse">Browse files <span aria-hidden="true">→</span></button>
+          <small id="home-file-status" aria-live="polite">MP4, WebM, MKV · Subtitles in SRT or VTT</small>
+        </section>
+        <section class="sn-quick" aria-labelledby="quick-heading">
+          <h2 id="quick-heading">Quick access</h2>
+          <button class="sn-row" data-home-settings="subtitle"><span class="sn-tile material-symbols-rounded" aria-hidden="true">subtitles</span><span><strong>Subtitle settings</strong><small>Size, colour and positioning</small></span><i class="sn-arrow" aria-hidden="true"></i></button>
+          <button class="sn-row" data-home-settings="audio"><span class="sn-tile material-symbols-rounded" aria-hidden="true">volume_up</span><span><strong>Audio settings</strong><small>Adjust your listening experience</small></span><i class="sn-arrow" aria-hidden="true"></i></button>
+        </section>
+      </div>
+      <footer class="sn-foot"><span class="material-symbols-rounded" aria-hidden="true">lock</span> Your media stays on your device.</footer>
     </div>
   </main>
 
