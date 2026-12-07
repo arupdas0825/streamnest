@@ -10,6 +10,7 @@ export const auditoriums = {
   premium: define('Premium Cinema', 1.85, 16, 18, 5, 264, 54, [[2,7],[2,9],[2,11],[2,11],[2,9]]),
   wide: define('UltraWide Cinema', 2.39, 20, 19, 8, 180, 42, [[2,11],[2,13],[2,15],[2,15],[2,13]]),
   private: define('Private Theatre', 16/10, 9, 12, 0, 32, 48, [[1,3],[1,5],[1,5],[1,7],[1,5]]),
+  nocturne: define('Dolby-Inspired Cinema', 2.0, 17, 20, 4, 237, 18, [[2,9],[2,11],[2,13],[2,13],[2,11]]),
   classic: define('Classic Cinema', 4/3, 12, 17, 1, 352, 42, [[2,7],[2,9],[2,11],[2,11],[3,9]]),
 };
 
@@ -60,12 +61,12 @@ export function blocked(row, number) {
 
 export function defaults(preset = 'standard') {
   const room = auditoriums[preset];
-  return {preset, planVersion: 2, lighting: 'house', seat: null, width: room.width, height: +(room.width / room.ratio).toFixed(2),
+  return {preset, planVersion: 2, pitchScale:1, rake:.19, eyeHeight:1.17, tone:0, cues:0, quality:'auto', upholstery:'velvet', lighting: 'house', seat: null, width: room.width, height: +(room.width / room.ratio).toFixed(2),
     distance: room.distance, curve: room.curve, position: 0, light: room.light,
     walls: true, effects: true, motion: true, fit: 'contain'};
 }
 
-export const limits = {width: [6,24], height: [3,17], distance: [9,30], curve: [0,12], position: [-12,12], light: [0,100]};
+export const limits = {pitchScale:[.9,1.35],rake:[.12,.32],eyeHeight:[1.05,1.35],tone:[0,100],cues:[0,100],width: [6,24], height: [3,17], distance: [9,30], curve: [0,12], position: [-12,12], light: [0,100]};
 export const storageKey = 'sn-cinema-preferences-v1';
 
 export function seatInfo(config) {
@@ -92,6 +93,8 @@ export function loadPreferences() {
     for (const key of ['walls','effects','motion']) {
       if (typeof saved[key] === 'boolean') config[key] = saved[key];
     }
+    if (['auto','high','balanced','performance'].includes(saved.quality)) config.quality=saved.quality;
+    if (saved.upholstery==='leather') config.upholstery='leather';
     if (saved.fit === 'cover') config.fit = 'cover';
     if (Object.hasOwn(lighting, saved.lighting)) config.lighting = saved.lighting;
     if (saved.planVersion === 2) {

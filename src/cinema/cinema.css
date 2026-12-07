@@ -155,3 +155,30 @@
  .plan-row > .row-letter:first-child {position:sticky;left:0;z-index:2;background:#efece2;border-radius:3px;padding:3px 0;}
  .plan-row > .row-letter:last-child {position:sticky;right:0;z-index:2;background:#efece2;border-radius:3px;padding:3px 0;}
 }
+.spatial-view {position:absolute;inset:0;z-index:2;pointer-events:none;}
+.spatial-view canvas {display:block;width:100%;height:100%;touch-action:none;pointer-events:auto;}
+.movie-view canvas {pointer-events:none;}
+.movie-view.look-enabled {z-index:51;inset:0;pointer-events:none;}
+.movie-view.look-enabled canvas {pointer-events:auto;clip-path:inset(64px 0 145px);}
+.movie-view canvas {position:absolute;inset:0;}
+.movie-view {z-index:1;}
+.video-container:has(.movie-view) .spatial-tools {position:fixed;top:65px;right:15px;z-index:52;}
+.movie-view:has(canvas) {z-index:51;}
+.movie-view:not(.look-enabled) canvas {z-index:-1;}
+.video-container:has(.movie-view canvas) .controls-overlay {z-index:52;pointer-events:none;}
+.video-container:has(.movie-view canvas) .controls-overlay :is(.dock,.top-bar,.huge-icon-btn){pointer-events:auto;}
+.video-container:has(.movie-view canvas) #subtitle-container {z-index:52;}
+.spatial-tools,.view-switch {display:flex;gap:5px;align-items:center;}
+.spatial-tools {position:absolute;bottom:7px;right:7px;top:auto;pointer-events:auto;}
+.movie-view .spatial-tools {bottom:auto;}
+.spatial-tools button,.view-switch button {background:#1a1920df;color:white;font-size:11px;padding:6px 9px;border-radius:5px;border:1px solid #ffffff40;}
+.view-switch {padding:8px 12px;}
+.view-switch [aria-pressed=true],.spatial-tools [aria-pressed=true]{color:#9bf1ef;border-color:#69cfcc;}
+.spatial-note {position:absolute;top:4px;left:5px;color:white;background:#17151edd;padding:4px;font-size:11px;}
+.geometry-readout {display:grid;padding:12px 15px;gap:3px;font-size:12px;color:#dad9dd;}
+.geometry-readout small {color:#b6b4bd;}
+@media(max-width:760px){.preview-panel:has(.spatial-view){display:block;}.preview-panel .preview-room{aspect-ratio:16/9;}}
+.seat[aria-pressed=true]::before,.seat[aria-pressed=true]:hover::before,.seat-legend .picked{background:#75dcd8;border-color:#218a86;}
+.compare-seat,.seat-comparison{margin-inline:15px;}
+.seat-comparison{padding:9px;border:1px solid var(--cn-line);border-radius:8px;font-size:12px;}
+.seat-comparison .geometry-readout{padding:8px 0;}

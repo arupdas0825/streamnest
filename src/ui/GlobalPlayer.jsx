@@ -3,6 +3,9 @@ import { PlayerProvider, usePlayerContext } from '../context/PlayerContext.jsx';
 import CinemaExperience, {environmentLabel} from '../cinema/CinemaExperience.jsx';
 import {sceneStyle} from '../cinema/auditoriums.js';
 import '../cinema/cinema.css';
+import {createPortal} from 'react-dom';
+import {startTone,stopTone} from '../cinema/roomAudio.js';
+import SpatialView from '../cinema/SpatialView.jsx';
 import MiniPlayer from './MiniPlayer.jsx';
 import AmbientTheater from './AmbientTheater.jsx';
 import EpisodesDrawer from './EpisodesDrawer.jsx';
@@ -24,6 +27,14 @@ const GlobalPlayerContent = ({ videoCore, uiController }) => {
     }
     uiController.playerContainer.querySelector('#cinema-quick-open').textContent = environmentLabel(cinema);
   }, [cinema, viewMode, uiController]);
+
+  useEffect(()=>{
+    if(viewMode!=='full'||!cinema?.tone)return;
+    const sync=()=>{if(document.hidden||videoCore.video.paused)stopTone();else startTone(cinema.tone);};
+    sync();videoCore.video.addEventListener('playing',sync);videoCore.video.addEventListener('pause',sync);
+    document.addEventListener('visibilitychange',sync);
+    return ()=>{stopTone();videoCore.video.removeEventListener('playing',sync);videoCore.video.removeEventListener('pause',sync);document.removeEventListener('visibilitychange',sync);};
+  },[viewMode,cinema,videoCore]);
 
   const [isMounted, setIsMounted] = useState(false);
 
@@ -94,6 +105,11 @@ const GlobalPlayerContent = ({ videoCore, uiController }) => {
       <CinemaExperience ui={uiController} active={cinema} apply={setCinema} />
       {viewMode === 'full' && (
         <>
+          {cinema && createPortal(<SpatialView config={cinema} video={videoCore.video} onReady={()=>{
+            if(videoCore.pendingCinemaUrl && videoCore.pendingCinemaUrl===videoCore.video.src){
+              videoCore.pendingCinemaUrl=null;videoCore.play();
+            }
+          }}/>,uiController.playerContainer)}
           <AmbientTheater videoElement={videoCore.video} isActive={!cinema} />
           <EpisodesDrawer />
           <AudioTracksDrawer />

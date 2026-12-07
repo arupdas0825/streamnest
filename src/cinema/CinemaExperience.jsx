@@ -1,6 +1,8 @@
 import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { auditoriums, loadPreferences, seatInfo, storageKey } from './auditoriums.js';
 
+import {cue,unlockSound} from './roomAudio.js';
+
 const CinemaStudio = lazy(() => import('./CinemaStudio.jsx'));
 
 export default function CinemaExperience({ui, active, apply}) {
@@ -46,11 +48,12 @@ export default function CinemaExperience({ui, active, apply}) {
     playback.current = null;
     dialog.current.close();
     setRequest(null);
+    if(commit && (config?.tone || config?.cues)){unlockSound();cue(config.cues);}
     if (commit) apply(config);
     if (commit && config) {
       try { localStorage.setItem(storageKey, JSON.stringify(config)); } catch { /* Session settings still apply. */ }
     }
-    if (files && commit) ui.handleFiles(files);
+    if (files && commit) ui.handleFiles(files, !!config && config.motion && !matchMedia('(prefers-reduced-motion: reduce)').matches);
     else if (resume) ui.vc.play();
     if (!files) document.getElementById('cinema-quick-open')?.focus();
   };

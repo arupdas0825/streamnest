@@ -795,7 +795,7 @@ export class UIController {
     }
   }
 
-  handleFiles(files) {
+  handleFiles(files, deferForCinema = false) {
     if (!files.length) return;
     
     // Auto import dropped audio files
@@ -816,7 +816,7 @@ export class UIController {
       if (this.btnPlaylist) this.btnPlaylist.style.display = isMultiple ? 'inline-flex' : 'none';
       
       this.updateEpisodeNavButtons();
-      this.playlistManager.playEpisode(0);
+      this.playlistManager.playEpisode(0, true, deferForCinema);
 
       this.landing.classList.remove('active');
       this.landingFileInput.value = '';

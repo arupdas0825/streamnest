@@ -170,7 +170,7 @@ export class PlaylistManager {
   /**
    * Load and play the episode at index
    */
-  playEpisode(index, preserveSettings = true) {
+  playEpisode(index, preserveSettings = true, deferForCinema = false) {
     const prevIndex = this.currentIndex;
     const ep = this.setIndex(index);
     if (!ep) return false;
@@ -213,7 +213,7 @@ export class PlaylistManager {
     const url = URL.createObjectURL(ep.file);
     this.currentUrl = url;
     this.ui.currentVideoUrl = url;
-    this.ui.vc.load(url);
+    this.ui.vc.load(url, deferForCinema);
 
     // Auto-load subtitle if there is a matching SRT/VTT file
     this.autoLoadSubtitle(ep);

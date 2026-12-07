@@ -64,17 +64,25 @@ export class VideoCore {
     }
   }
 
-  load(url) {
+  load(url, deferForCinema = false) {
+    clearTimeout(this.cinemaStartTimer);
+    this.pendingCinemaUrl = deferForCinema ? url : null;
     this.video.src = url;
     this.video.load();
-    this.play();
+    if (deferForCinema) {
+      // A slow or unavailable GPU must never hold the shared player indefinitely.
+      this.cinemaStartTimer = setTimeout(() => {
+        if (this.pendingCinemaUrl === url) this.play();
+      }, 1500);
+    } else this.play();
   }
 
-  play() { this.video.play().catch(e => console.log('Autoplay prevented', e)); }
-  pause() { this.video.pause(); }
+  play() { clearTimeout(this.cinemaStartTimer); this.pendingCinemaUrl = null; this.video.play().catch(e => console.log('Autoplay prevented', e)); }
+  pause() { clearTimeout(this.cinemaStartTimer); this.pendingCinemaUrl = null; this.video.pause(); }
   togglePlay() { this.video.paused ? this.play() : this.pause(); }
   
   unload() {
+    this.pendingCinemaUrl = null;
     this.pause();
     this.video.removeAttribute("src");
     this.video.load();
