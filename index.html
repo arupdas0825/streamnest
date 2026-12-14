@@ -6,8 +6,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#101015">
+  <meta name="theme-color" content="#0c0b0e">
+  <meta name="description" content="StreamNest is a private, browser-native cinema. Play your own MP4, WebM and MKV files with subtitles, EQ and immersive cinema rooms — nothing leaves your device.">
   <title>StreamNest Pro | Browser-native cinematic player</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Instrument+Serif:ital@0;1&display=swap">
   <link rel="stylesheet" href="/style.css" />
   <link rel="icon" type="image/png" href="/favicon.png" />
 </head>
@@ -27,35 +31,67 @@
     </header>
     <div class="sn-wrap sn-content">
       <section id="home-hero" aria-labelledby="cinema-title">
-        <div class="sn-copy">
-          <p class="sn-eyebrow"><i aria-hidden="true"></i>Personal cinema experience</p>
-          <h1 id="cinema-title">Your private cinema.<br><em>Your rules.</em></h1>
-          <p class="sn-lede">Experience your favourite movies and series in a personal cinema, right from your browser.</p>
-          <div class="sn-actions">
-            <label class="sn-cta sn-primary"><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span>Open video files
-              <input type="file" id="landing-file-input" accept="video/*,audio/*,.mkv,.srt,.vtt" multiple />
-            </label>
-            <button class="sn-cta sn-secondary" data-open-cinema>Explore cinema <i class="sn-arrow" aria-hidden="true"></i></button>
+        <div class="sn-intro">
+          <div class="sn-copy">
+            <p class="sn-eyebrow"><span class="sn-bulb" aria-hidden="true"></span>Now showing &mdash; whatever you bring</p>
+            <h1 id="cinema-title">Your private cinema. <em>Your rules.</em></h1>
           </div>
-          <p class="sn-formats">MP4 · WebM · MKV <span>|</span> SRT &amp; VTT subtitles</p>
+          <div class="sn-side">
+            <p class="sn-lede">Play movies and series from your own drive in a personal screening room. No uploads, no accounts &mdash; just the film, the room and you.</p>
+            <div class="sn-actions">
+              <button class="sn-cta sn-secondary" data-open-cinema>
+                <span class="material-symbols-rounded" aria-hidden="true">video_library</span>Explore cinema rooms
+              </button>
+              <button class="sn-cta sn-ghost" data-home-settings="playback">
+                <span class="material-symbols-rounded" aria-hidden="true">settings</span>Player settings
+              </button>
+            </div>
+          </div>
         </div>
-        <div class="sn-art" aria-hidden="true"><div class="sn-orbit"></div><img src="/cinema-reel.webp" width="920" height="640" alt="" fetchpriority="high"></div>
+
+        <div class="sn-stage">
+          <img class="sn-stage-img" src="/auditorium-dark.webp" width="1024" height="576" alt="" aria-hidden="true" fetchpriority="high">
+          <section id="drop-zone" class="sn-panel" aria-labelledby="drop-title">
+            <span class="sn-upload-icon material-symbols-rounded" aria-hidden="true">folder_open</span>
+            <h2 id="drop-title">Drop a film on the screen</h2>
+            <p class="sn-panel-sub">or pick files from your device to start the show</p>
+            <button class="sn-cta sn-primary" id="home-browse">
+              <span class="material-symbols-rounded" aria-hidden="true">play_arrow</span>Open video files
+            </button>
+            <input type="file" id="landing-file-input" class="sn-visually-hidden" tabindex="-1" aria-hidden="true" accept="video/*,audio/*,.mkv,.srt,.vtt" multiple />
+            <small id="home-file-status" aria-live="polite">MP4 · WebM · MKV &nbsp;/&nbsp; SRT &amp; VTT subtitles</small>
+          </section>
+        </div>
       </section>
-      <div class="sn-console">
-        <section id="drop-zone" class="sn-panel" aria-labelledby="drop-title">
-          <div class="sn-upload-icon" aria-hidden="true">⇧</div>
-          <h2 id="drop-title">Drop your media here</h2>
-          <p>Your next cinematic experience starts here.</p>
-          <button class="sn-cta sn-browse" id="home-browse">Browse files <span aria-hidden="true">→</span></button>
-          <small id="home-file-status" aria-live="polite">MP4, WebM, MKV · Subtitles in SRT or VTT</small>
-        </section>
-        <section class="sn-quick" aria-labelledby="quick-heading">
-          <h2 id="quick-heading">Quick access</h2>
-          <button class="sn-row" data-home-settings="subtitle"><span class="sn-tile material-symbols-rounded" aria-hidden="true">subtitles</span><span><strong>Subtitle settings</strong><small>Size, colour and positioning</small></span><i class="sn-arrow" aria-hidden="true"></i></button>
-          <button class="sn-row" data-home-settings="audio"><span class="sn-tile material-symbols-rounded" aria-hidden="true">volume_up</span><span><strong>Audio settings</strong><small>Adjust your listening experience</small></span><i class="sn-arrow" aria-hidden="true"></i></button>
-        </section>
-      </div>
-      <footer class="sn-foot"><span class="material-symbols-rounded" aria-hidden="true">lock</span> Your media stays on your device.</footer>
+
+      <section class="sn-booth" aria-labelledby="booth-heading">
+        <div class="sn-booth-head">
+          <h2 id="booth-heading">Set up the booth</h2>
+          <p>Tune the picture, sound and captions before the lights go down.</p>
+        </div>
+        <div class="sn-booth-grid">
+          <button class="sn-row" data-home-settings="subtitle">
+            <span class="sn-tile material-symbols-rounded" aria-hidden="true">subtitles</span>
+            <span class="sn-row-text"><strong>Subtitles</strong><small>Size, colour and position</small></span>
+            <i class="sn-arrow" aria-hidden="true"></i>
+          </button>
+          <button class="sn-row" data-home-settings="audio">
+            <span class="sn-tile material-symbols-rounded" aria-hidden="true">audiotrack</span>
+            <span class="sn-row-text"><strong>Sound</strong><small>10-band EQ, bass and clarity</small></span>
+            <i class="sn-arrow" aria-hidden="true"></i>
+          </button>
+          <button class="sn-row" data-home-settings="theme">
+            <span class="sn-tile sn-swatch" aria-hidden="true"></span>
+            <span class="sn-row-text"><strong>Appearance</strong><small>Accent colour for the player</small></span>
+            <i class="sn-arrow" aria-hidden="true"></i>
+          </button>
+        </div>
+      </section>
+
+      <footer class="sn-foot">
+        <span class="sn-foot-item"><span class="material-symbols-rounded" aria-hidden="true">lock</span>Your media never leaves this device</span>
+        <span class="sn-foot-item"><span class="material-symbols-rounded" aria-hidden="true">keyboard</span>Press <kbd>Space</kbd> to play, <kbd>F</kbd> for fullscreen</span>
+      </footer>
     </div>
   </main>
 
