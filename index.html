@@ -50,6 +50,7 @@
         </div>
 
         <div class="sn-stage">
+          <div class="sn-stage-layer">
           <img class="sn-stage-img" src="/auditorium-dark.webp" width="1024" height="576" alt="" aria-hidden="true" fetchpriority="high">
           <section id="drop-zone" class="sn-panel" aria-labelledby="drop-title">
             <span class="sn-upload-icon material-symbols-rounded" aria-hidden="true">folder_open</span>
@@ -61,15 +62,24 @@
             <input type="file" id="landing-file-input" class="sn-visually-hidden" tabindex="-1" aria-hidden="true" accept="video/*,audio/*,.mkv,.srt,.vtt" multiple />
             <small id="home-file-status" aria-live="polite">MP4 · WebM · MKV &nbsp;/&nbsp; SRT &amp; VTT subtitles</small>
           </section>
+          </div>
         </div>
       </section>
 
+      <section class="sn-manifesto" aria-labelledby="manifesto-kicker">
+        <p id="manifesto-kicker" class="sn-kicker" data-reveal><span class="sn-bulb" aria-hidden="true"></span>Intermission</p>
+        <p class="sn-manifesto-text" data-scroll-words>Your films <em>never leave this device.</em> No uploads, no accounts, no tracking &mdash; the projector runs entirely inside your browser, and the lights go down only when you say so.</p>
+      </section>
+
       <section class="sn-booth" aria-labelledby="booth-heading">
-        <div class="sn-booth-head">
+        <div class="sn-lobby-bg" aria-hidden="true">
+          <img src="/auditorium-dark.webp" width="1024" height="576" alt="" loading="lazy">
+        </div>
+        <div class="sn-booth-head" data-reveal>
           <h2 id="booth-heading">Set up the booth</h2>
           <p>Tune the picture, sound and captions before the lights go down.</p>
         </div>
-        <div class="sn-booth-grid">
+        <div class="sn-booth-grid" data-reveal-group>
           <button class="sn-row" data-home-settings="subtitle">
             <span class="sn-tile material-symbols-rounded" aria-hidden="true">subtitles</span>
             <span class="sn-row-text"><strong>Subtitles</strong><small>Size, colour and position</small></span>
@@ -88,7 +98,7 @@
         </div>
       </section>
 
-      <footer class="sn-foot">
+      <footer class="sn-foot" data-reveal>
         <span class="sn-foot-item"><span class="material-symbols-rounded" aria-hidden="true">lock</span>Your media never leaves this device</span>
         <span class="sn-foot-item"><span class="material-symbols-rounded" aria-hidden="true">keyboard</span>Press <kbd>Space</kbd> to play, <kbd>F</kbd> for fullscreen</span>
       </footer>
